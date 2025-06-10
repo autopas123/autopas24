@@ -29,3 +29,49 @@ function repeatAnimation() {
     button.classList.remove("animate-btn");
 }
 repeatAnimation();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+                observer.unobserve(entry.target); // Optional: Animate only once
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.swiper-slide h1, .swiper-slide h2, .swiper-slide p, .swiper-slide img, .swiper-slide .service, .swiper-slide .project').forEach(el => {
+        observer.observe(el);
+    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
