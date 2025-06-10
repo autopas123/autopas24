@@ -700,4 +700,49 @@ form h2 .SocialLinks i:hover{
 
 
 
+@media (max-width: 480px) {
+    .HomeContent h1 {
+        font-size: 1.5rem;
+    }
+    .HomeContent h2 {
+        font-size: 1.2rem;
+    }
+    .buttonGroup button {
+        font-size: 1rem;
+        padding: 10px 20px;
+    }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+}
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+}
+.mobile-nav {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px;
+    background: #111;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    z-index: 1000;
+}
+.mobile-nav .nav-item {
+    color: white;
+    font-size: 1.5rem;
+}
+
+
+
+
+
+
+
+
+
 
