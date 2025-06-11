@@ -10,9 +10,9 @@ let swiper = new Swiper(".swiper", {
     },
     mousewheel:true
 });
-swiper.sliderMove = function (s, e) {
-    console.log(s)
-}
+swiper.on('slideChange', function () {
+    console.log('Slide changed to: ' + this.activeIndex);
+});
 
 function Navigate(indx) {
     for (let i of document.querySelectorAll(".Links li")) i.classList.remove("activeLink")
@@ -22,10 +22,10 @@ function Navigate(indx) {
 
 function repeatAnimation() {
     let button = document.querySelector(".buttonGroup");
+    button.classList.add("animate-btn");
     setTimeout(() => {
-        button.classList.add("animate-btn");
-        setTimeout(repeatAnimation, 1000);
-    }, 5000);
-    button.classList.remove("animate-btn");
+        button.classList.remove("animate-btn");
+        setTimeout(repeatAnimation, 5000);
+    }, 800);
 }
 repeatAnimation();
