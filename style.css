@@ -267,19 +267,16 @@ aside li i {
 }
 
 
-
-
 .mainImg {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 40px;
-    margin-top: 50px;
+    justify-content: space-evenly;
+    gap: 30px;
+    margin-top: 40px;
 }
 
 .all {
-    flex: 1 1 300px;
-    max-width: 320px;
+    width: 300px;
     text-align: center;
 }
 
@@ -287,12 +284,14 @@ aside li i {
     width: 100%;
     height: auto;
     border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 }
 
 .about1, .about2, .about3 {
+    margin-top: 10px;
     font-size: 18px;
-    margin-top: 15px;
+    line-height: 1.4;
     color: white;
 }
 
@@ -301,7 +300,7 @@ aside li i {
     font-weight: bold;
 }
 
-/* Mobile responsiveness */
+/* Responsive fix */
 @media (max-width: 768px) {
     .mainImg {
         flex-direction: column;
@@ -309,20 +308,13 @@ aside li i {
     }
 
     .about-us {
-        padding: 50px 20px;
+        padding: 40px 20px;
     }
 
-    .heading {
-        font-size: 2.5rem;
-    }
-
-    .aboutme-deatils {
-        padding: 10px;
-        font-size: 18px;
+    .about1, .about2, .about3 {
+        font-size: 16px;
     }
 }
-
-
 
 
 
