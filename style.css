@@ -480,6 +480,29 @@ aside li i {
     grid-area: 2/2/ span 5/span 2;
 }
 
+
+
+
+
+
+
+
+
+.contactMe form {
+    grid-template-rows: auto auto auto auto;
+}
+.contactMe form button {
+    grid-column: 1 / span 2;
+    width: 200px;
+    margin: 20px auto;
+}
+
+
+
+
+
+
+
 .contactinfo {
     display: flex;
     flex-direction: column;
