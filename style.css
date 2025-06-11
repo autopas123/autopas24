@@ -267,6 +267,43 @@ aside li i {
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .mainImg {
     display: flex;
     flex-wrap: wrap;
@@ -315,6 +352,136 @@ aside li i {
         font-size: 16px;
     }
 }
+
+
+/* Main Image Container */
+.mainImg {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 30px;
+    margin-top: 40px;
+}
+
+/* Image + Text Block */
+.all {
+    width: 300px;
+    text-align: center;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+/* Image Styling */
+.imges {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    transition: transform 0.4s ease;
+}
+
+/* Hover animation on image */
+.all:hover .imges {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(128, 237, 153, 0.4);
+}
+
+/* Text Styling under images */
+.about1, .about2, .about3 {
+    margin-top: 15px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: white;
+    transition: color 0.3s ease;
+}
+
+.names {
+    color: #80ed99;
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+/* Text hover animation */
+.all:hover .about1,
+.all:hover .about2,
+.all:hover .about3 {
+    color: #80ed99;
+}
+
+.all:hover .names {
+    color: white;
+}
+
+/* Responsive Tweaks */
+@media (max-width: 768px) {
+    .mainImg {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .about-us {
+        padding: 40px 20px;
+    }
+
+    .about1, .about2, .about3 {
+        font-size: 16px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
