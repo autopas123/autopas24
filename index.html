@@ -34,6 +34,8 @@
       z-index: 10;
       pointer-events: none;
     }
+
+    /* ---------- Advanced Premium Animation ---------- */
     .scroll-down::after {
       content: '';
       display: block;
@@ -69,6 +71,8 @@
       0%,100% { opacity: 0.7; }
       50% { opacity: 1; }
     }
+    /* ----------------------------------------------- */
+
     .modal {
       position: fixed;
       left: 0;
@@ -387,10 +391,36 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    .social-buttons {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 1rem;
+    }
+    .social-button {
+      background-color: #f1f1f1;
+      border: none;
+      border-radius: 6px;
+      padding: 0.6em 1.2em;
+      font-size: 1em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      transition: background-color 0.2s ease;
+    }
+    .social-button:hover {
+      background-color: #ddd;
+    }
+    .social-button i {
+      font-size: 1.2em;
+    }
   </style>
 </head>
 <body>
+  <!-- Advanced Premium Glow Animation (background effect for title) -->
   <div class="premium-glow"></div>
+
+  <!-- Login UI (shown by default) -->
   <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
@@ -488,19 +518,12 @@
   </div>
 
   <script>
-    // Configuration (Replace with your actual values)
-    const config = {
-      supabase: {
-        url: 'https://eyrqbzqtllcoinskdafl.supabase.co',
-        key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0'
-      },
-      api: {
-        syncUser: 'https://your-api-domain.com/sync-user' // Replace with your endpoint
-      }
-    };
-
+    // Configuration - Replace these with your actual Supabase credentials
+    const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
     // Initialize Supabase
-    const supabase = supabase.createClient(config.supabase.url, config.supabase.key);
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const currentOrigin = window.location.origin;
 
     // DOM Elements
@@ -510,24 +533,23 @@
     const formLogin = document.querySelector('.form-login');
     const formSignup = document.querySelector('.form-signup');
 
-    // Password toggle
+    // Password toggle functionality
     document.querySelectorAll('.toggle-password').forEach(icon => {
       icon.addEventListener('click', () => {
         const input = document.getElementById(icon.dataset.target);
-        input.type = input.type === 'password' ? 'text' : 'password';
-        icon.classList.toggle('fa-eye-slash');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.remove('fa-eye');
+          icon.classList.add('fa-eye-slash');
+        } else {
+          input.type = 'password';
+          icon.classList.remove('fa-eye-slash');
+          icon.classList.add('fa-eye');
+        }
       });
     });
 
-    // Password strength
-    document.getElementById('signupPassword').addEventListener('input', function(e) {
-      const strength = calculatePasswordStrength(e.target.value);
-      const bar = document.getElementById('passwordStrengthBar');
-      bar.style.width = `${strength * 100}%`;
-      bar.style.backgroundColor = strength < 0.3 ? '#e74c3c' : strength < 0.6 ? '#f39c12' : '#2ecc71';
-    });
-
-    // Helper functions
+    // Password strength calculator
     function calculatePasswordStrength(password) {
       let strength = 0;
       if (password.length >= 8) strength += 1;
@@ -539,14 +561,32 @@
       return Math.min(strength, 5) / 5;
     }
 
+    // Update password strength meter
+    document.getElementById('signupPassword').addEventListener('input', function(e) {
+      const strength = calculatePasswordStrength(e.target.value);
+      const bar = document.getElementById('passwordStrengthBar');
+      bar.style.width = `${strength * 100}%`;
+      if (strength < 0.3) {
+        bar.style.backgroundColor = '#e74c3c';
+      } else if (strength < 0.6) {
+        bar.style.backgroundColor = '#f39c12';
+      } else {
+        bar.style.backgroundColor = '#2ecc71';
+      }
+    });
+
+    // Form validation functions
     function validateEmail(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
     }
 
     function validatePassword(password) {
-      return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(password);
+      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      return re.test(password);
     }
 
+    // Error display functions
     function showError(elementId, message) {
       const element = document.getElementById(elementId);
       element.textContent = message;
@@ -557,169 +597,198 @@
       document.getElementById(elementId).classList.remove('show');
     }
 
-    function toggleLoading(flow, isLoading) {
-      const btn = document.getElementById(`${flow}Btn`);
-      const text = document.getElementById(`${flow}Text`);
-      const spinner = document.getElementById(`${flow}Spinner`);
-      
-      btn.disabled = isLoading;
-      text.textContent = isLoading ? `${flow === 'login' ? 'Logging in' : 'Creating account'}...` : 
-                                  flow === 'login' ? 'Login' : 'Sign Up';
-      spinner.style.display = isLoading ? 'inline-block' : 'none';
+    // Modal control functions
+    function openModal() {
+      modal.classList.add('is-open');
     }
-
-    // Modal control
-    function openModal() { modal.classList.add('is-open'); }
-    function closeModal() { modal.classList.remove('is-open'); }
+    function closeModal() {
+      modal.classList.remove('is-open');
+    }
     function switchToSignup() {
       formLogin.classList.remove('active');
       formSignup.classList.add('active');
-      document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+      document.querySelectorAll('.error-message').forEach(el => {
+        el.classList.remove('show');
+      });
     }
     function switchToLogin() {
       formSignup.classList.remove('active');
       formLogin.classList.add('active');
-      document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+      document.querySelectorAll('.error-message').forEach(el => {
+        el.classList.remove('show');
+      });
     }
 
-    // Auth functions
-    async function syncUserToMongoDB(userData) {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        const response = await fetch(config.api.syncUser, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session?.access_token}`
-          },
-          body: JSON.stringify(userData)
-        });
-        return await response.json();
-      } catch (error) {
-        return { success: false, message: error.message };
+    // Event listeners for modal
+    modalButton.addEventListener('click', openModal);
+    closeButton.addEventListener('click', closeModal);
+
+    // Close modal when clicking outside
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeModal();
       }
+    });
+
+    // Redirect to main.html after successful login
+    function redirectToMain() {
+      window.location.href = 'main.html';
     }
 
-    async function handleLogin(email, password) {
+    // Login function
+    document.getElementById('loginBtn').addEventListener('click', async function() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const rememberMe = document.getElementById('rememberMe').checked;
+
+      // Validate inputs
+      let isValid = true;
       if (!validateEmail(email)) {
         showError('email-error', 'Please enter a valid email');
-        return false;
+        isValid = false;
+      } else {
+        hideError('email-error');
       }
       if (password.length < 8) {
         showError('password-error', 'Password must be at least 8 characters');
-        return false;
+        isValid = false;
+      } else {
+        hideError('password-error');
       }
+      if (!isValid) return;
 
-      toggleLoading('login', true);
-      
+      // Show loading state
+      const loginBtn = document.getElementById('loginBtn');
+      const loginText = document.getElementById('loginText');
+      const loginSpinner = document.getElementById('loginSpinner');
+      loginBtn.disabled = true;
+      loginText.textContent = 'Logging in...';
+      loginSpinner.style.display = 'inline-block';
+
       try {
-        const { data: { user, session }, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-
-        await syncUserToMongoDB({
-          uid: user.id,
-          email: user.email,
-          last_login: new Date().toISOString(),
-          provider: 'email'
+        // Sign in with Supabase
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
         });
-
-        window.location.href = 'main.html';
+        if (error) throw error;
+        redirectToMain();
       } catch (error) {
-        showError('password-error', error.message.includes('credentials') ? 
-          'Invalid email or password' : 'Login failed. Please try again.');
+        console.error('Login error:', error);
+        showError('password-error', error.message || 'Login failed. Please try again.');
       } finally {
-        toggleLoading('login', false);
+        loginBtn.disabled = false;
+        loginText.textContent = 'Login';
+        loginSpinner.style.display = 'none';
       }
-    }
+    });
 
-    async function handleSignup(email, password, confirmPassword) {
+    // Signup function
+    document.getElementById('signupBtn').addEventListener('click', async function() {
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      // Validate inputs
+      let isValid = true;
       if (!validateEmail(email)) {
         showError('signup-email-error', 'Please enter a valid email');
-        return false;
+        isValid = false;
+      } else {
+        hideError('signup-email-error');
       }
       if (!validatePassword(password)) {
         showError('signup-password-error', 'Password must be at least 8 characters with uppercase, lowercase and number');
-        return false;
+        isValid = false;
+      } else {
+        hideError('signup-password-error');
       }
       if (password !== confirmPassword) {
         showError('confirm-password-error', 'Passwords do not match');
-        return false;
+        isValid = false;
+      } else {
+        hideError('confirm-password-error');
       }
+      if (!isValid) return;
 
-      toggleLoading('signup', true);
+      // Show loading state
+      const signupBtn = document.getElementById('signupBtn');
+      const signupText = document.getElementById('signupText');
+      const signupSpinner = document.getElementById('signupSpinner');
+      signupBtn.disabled = true;
+      signupText.textContent = 'Creating account...';
+      signupSpinner.style.display = 'inline-block';
 
       try {
-        const { data: { user }, error } = await supabase.auth.signUp({
+        // Sign up with Supabase
+        const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${currentOrigin}/verify.html` }
+          options: {
+            emailRedirectTo: currentOrigin + '/verify.html'
+          }
         });
         if (error) throw error;
-        if (user.identities?.length === 0) throw new Error('User already registered');
-
-        await syncUserToMongoDB({
-          uid: user.id,
-          email: user.email,
-          created_at: new Date().toISOString(),
-          status: 'pending_verification'
-        });
-
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+          throw new Error('User already registered');
+        }
         alert('Account created! Please check your email to verify your account.');
         switchToLogin();
       } catch (error) {
-        showError('signup-email-error', error.message.includes('already registered') ? 
-          'Email already in use' : 'Signup failed. Please try again.');
+        console.error('Signup error:', error);
+        const errorMsg = error.message && error.message.includes('already registered') 
+          ? 'This email is already registered. Please login instead.' 
+          : (error.message || 'Signup failed. Please try again.');
+        showError('signup-email-error', errorMsg);
       } finally {
-        toggleLoading('signup', false);
+        signupBtn.disabled = false;
+        signupText.textContent = 'Sign Up';
+        signupSpinner.style.display = 'none';
       }
-    }
+    });
 
+    // Social login function
     async function handleSocialLogin(provider) {
       try {
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider,
-          options: { redirectTo: currentOrigin }
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: provider,
+          options: {
+            redirectTo: currentOrigin
+          }
         });
         if (error) throw error;
       } catch (error) {
+        console.error(`${provider} login error:`, error);
         alert(`Failed to login with ${provider}: ${error.message}`);
       }
     }
 
-    // Event listeners
-    modalButton.addEventListener('click', openModal);
-    closeButton.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => e.target === modal && closeModal());
-    
-    document.getElementById('loginBtn').addEventListener('click', () => {
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      handleLogin(email, password);
-    });
-
-    document.getElementById('signupBtn').addEventListener('click', () => {
-      const email = document.getElementById('signupEmail').value.trim();
-      const password = document.getElementById('signupPassword').value;
-      const confirmPassword = document.getElementById('confirmPassword').value;
-      handleSignup(email, password, confirmPassword);
-    });
-
+    // Add event listeners for social buttons
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
     document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
 
-    // Check auth status on load
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) window.location.href = 'main.html';
-    });
+    // Check for existing session on page load
+    async function checkAuthStatus() {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          console.log('User is logged in:', session.user);
+          redirectToMain();
+        }
+      } catch (error) {
+        console.error('Session check error:', error);
+      }
+    }
+    checkAuthStatus();
 
-    // Handle auth state changes
-    supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session?.user) {
-        syncUserToMongoDB({
-          uid: session.user.id,
-          email: session.user.email,
-          provider: session.app_metadata?.provider || 'email'
-        });
+    // Listen for auth state changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      console.log('Auth state changed:', event, session);
+      if (event === 'SIGNED_IN') {
+        console.log('User signed in:', session.user);
+        redirectToMain();
+      } else if (event === 'SIGNED_OUT') {
+        console.log('User signed out');
       }
     });
   </script>
