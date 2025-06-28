@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AutoPas24 </title>
+  <title>AutoPas24 Login/Sign-Up</title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-  <!-- Load Supabase client first -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
@@ -360,7 +358,6 @@
       margin: 0 10px;
     }
 
-    /* Password toggle eye icon */
     .toggle-password {
       position: absolute;
       right: 10px;
@@ -382,7 +379,6 @@
       }
     }
 
-    /* Loading spinner */
     .spinner {
       display: inline-block;
       width: 20px;
@@ -507,8 +503,8 @@
             <button class="social-button" id="googleSignupBtn">
               <i class="fab fa-google"></i> Google
             </button>
-            <button class="social-button" id="facebookSignupBtn">
-              <i class="fab fa-facebook-f"></i> Facebook
+            <button class="social-button" id="githubSignupBtn">
+              <i class="fab fa-github"></i> GitHub
             </button>
           </div>
           
@@ -527,9 +523,9 @@
   </div>
 
   <script>
-    // Configuration - Replace these with your actual values
-    const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
+    // Configuration - Replace these with your actual Supabase credentials
+    const SUPABASE_URL = 'https://your-project-ref.supabase.co';
+    const SUPABASE_ANON_KEY = 'your-anon-key';
     
     // Initialize Supabase
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -752,7 +748,7 @@
           email,
           password,
           options: {
-            emailRedirectTo: currentOrigin + 'main.html'
+            emailRedirectTo: currentOrigin + '/verify.html'
           }
         });
         
@@ -785,7 +781,7 @@
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: provider,
           options: {
-            redirectTo: currentOrigin + 'main.html'
+            redirectTo: currentOrigin + '/dashboard.html'
           }
         });
         
@@ -799,7 +795,7 @@
     
     // Add event listeners for social buttons
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('facebookSignupBtn').addEventListener('click', () => handleSocialLogin('facebook'));
+    document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
     
     // Check for existing session on page load
     async function checkAuthStatus() {
@@ -808,7 +804,7 @@
         
         if (session) {
           console.log('User is logged in:', session.user);
-          window.location.href = "main.html";
+          window.location.href = "dashboard.html";
         }
       } catch (error) {
         console.error('Session check error:', error);
