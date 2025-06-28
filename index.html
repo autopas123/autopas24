@@ -6,6 +6,7 @@
   <title>AutoPas24</title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -33,6 +34,8 @@
       z-index: 10;
       pointer-events: none;
     }
+
+    /* ---------- Advanced Premium Animation ---------- */
     .scroll-down::after {
       content: '';
       display: block;
@@ -68,6 +71,8 @@
       0%,100% { opacity: 0.7; }
       50% { opacity: 1; }
     }
+    /* ----------------------------------------------- */
+
     .modal {
       position: fixed;
       left: 0;
@@ -412,10 +417,10 @@
   </style>
 </head>
 <body>
-  <!-- Advanced Premium Glow Animation -->
+  <!-- Advanced Premium Glow Animation (background effect for title) -->
   <div class="premium-glow"></div>
 
-  <!-- Login UI -->
+  <!-- Login UI (shown by default) -->
   <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
@@ -513,6 +518,14 @@
   </div>
 
   <script>
+    // Configuration - Replace these with your actual Supabase credentials
+    const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
+    // Initialize Supabase
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const currentOrigin = window.location.origin;
+
     // DOM Elements
     const modal = document.querySelector('.modal');
     const modalButton = document.querySelector('.modal-button');
@@ -617,15 +630,16 @@
       }
     });
 
-    // Redirect to main.html
+    // Redirect to main.html after successful login
     function redirectToMain() {
       window.location.href = 'main.html';
     }
 
-    // Login function - now just validates and redirects
-    document.getElementById('loginBtn').addEventListener('click', function() {
+    // Login function
+    document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
+      const rememberMe = document.getElementById('rememberMe').checked;
 
       // Validate inputs
       let isValid = true;
@@ -643,7 +657,7 @@
       }
       if (!isValid) return;
 
-      // Show loading state briefly
+      // Show loading state
       const loginBtn = document.getElementById('loginBtn');
       const loginText = document.getElementById('loginText');
       const loginSpinner = document.getElementById('loginSpinner');
@@ -651,14 +665,26 @@
       loginText.textContent = 'Logging in...';
       loginSpinner.style.display = 'inline-block';
 
-      // Simulate a brief delay for UX purposes
-      setTimeout(() => {
+      try {
+        // Sign in with Supabase
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+        if (error) throw error;
         redirectToMain();
-      }, 800);
+      } catch (error) {
+        console.error('Login error:', error);
+        showError('password-error', error.message || 'Login failed. Please try again.');
+      } finally {
+        loginBtn.disabled = false;
+        loginText.textContent = 'Login';
+        loginSpinner.style.display = 'none';
+      }
     });
 
-    // Signup function - now just validates and redirects
-    document.getElementById('signupBtn').addEventListener('click', function() {
+    // Signup function
+    document.getElementById('signupBtn').addEventListener('click', async function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
       const confirmPassword = document.getElementById('confirmPassword').value;
@@ -685,7 +711,7 @@
       }
       if (!isValid) return;
 
-      // Show loading state briefly
+      // Show loading state
       const signupBtn = document.getElementById('signupBtn');
       const signupText = document.getElementById('signupText');
       const signupSpinner = document.getElementById('signupSpinner');
@@ -693,22 +719,77 @@
       signupText.textContent = 'Creating account...';
       signupSpinner.style.display = 'inline-block';
 
-      // Simulate a brief delay for UX purposes
-      setTimeout(() => {
-        alert('Account created successfully! Redirecting to main page...');
-        redirectToMain();
-      }, 800);
+      try {
+        // Sign up with Supabase
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: currentOrigin + '/verify.html'
+          }
+        });
+        if (error) throw error;
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+          throw new Error('User already registered');
+        }
+        alert('Account created! Please check your email to verify your account.');
+        switchToLogin();
+      } catch (error) {
+        console.error('Signup error:', error);
+        const errorMsg = error.message && error.message.includes('already registered') 
+          ? 'This email is already registered. Please login instead.' 
+          : (error.message || 'Signup failed. Please try again.');
+        showError('signup-email-error', errorMsg);
+      } finally {
+        signupBtn.disabled = false;
+        signupText.textContent = 'Sign Up';
+        signupSpinner.style.display = 'none';
+      }
     });
 
-    // Social login buttons - just redirect to main page
-    document.getElementById('googleSignupBtn').addEventListener('click', () => {
-      alert('Google login would redirect to main page');
-      redirectToMain();
-    });
-    
-    document.getElementById('githubSignupBtn').addEventListener('click', () => {
-      alert('GitHub login would redirect to main page');
-      redirectToMain();
+    // Social login function
+    async function handleSocialLogin(provider) {
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: provider,
+          options: {
+            redirectTo: currentOrigin
+          }
+        });
+        if (error) throw error;
+      } catch (error) {
+        console.error(`${provider} login error:`, error);
+        alert(`Failed to login with ${provider}: ${error.message}`);
+      }
+    }
+
+    // Add event listeners for social buttons
+    document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
+
+    // Check for existing session on page load
+    async function checkAuthStatus() {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          console.log('User is logged in:', session.user);
+          redirectToMain();
+        }
+      } catch (error) {
+        console.error('Session check error:', error);
+      }
+    }
+    checkAuthStatus();
+
+    // Listen for auth state changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      console.log('Auth state changed:', event, session);
+      if (event === 'SIGNED_IN') {
+        console.log('User signed in:', session.user);
+        redirectToMain();
+      } else if (event === 'SIGNED_OUT') {
+        console.log('User signed out');
+      }
     });
   </script>
 </body>
