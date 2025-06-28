@@ -698,8 +698,8 @@
         
         if (error) throw error;
         
-        alert('Login successful! Redirecting...');
-        window.location.href = 'dashboard.html';
+        // Redirect to dashboard
+        window.location.href = "/dashboard.html";
         
       } catch (error) {
         console.error('Login error:', error);
@@ -759,7 +759,7 @@
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin
+            emailRedirectTo: window.location.origin + '/verify.html'
           }
         });
         
@@ -792,7 +792,7 @@
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: provider,
           options: {
-            redirectTo: window.location.origin
+            redirectTo: window.location.origin + '/dashboard.html'
           }
         });
         
@@ -812,12 +812,15 @@
     
     // Check for existing session on page load
     async function checkAuthStatus() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      
-      if (session) {
-        console.log('User is logged in:', session.user);
-      window.location.href = "https://autopas24.vercel.app/main.html";
-
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        
+        if (session) {
+          console.log('User is logged in:', session.user);
+          window.location.href = "/dashboard.html";
+        }
+      } catch (error) {
+        console.error('Session check error:', error);
       }
     }
     
@@ -830,6 +833,7 @@
       
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session.user);
+        window.location.href = "main.html";
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out');
       }
