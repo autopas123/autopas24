@@ -6,7 +6,6 @@
   <title>AutoPas24</title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -34,8 +33,6 @@
       z-index: 10;
       pointer-events: none;
     }
-
-    /* ---------- Advanced Premium Animation ---------- */
     .scroll-down::after {
       content: '';
       display: block;
@@ -71,8 +68,6 @@
       0%,100% { opacity: 0.7; }
       50% { opacity: 1; }
     }
-    /* ----------------------------------------------- */
-
     .modal {
       position: fixed;
       left: 0;
@@ -417,10 +412,10 @@
   </style>
 </head>
 <body>
-  <!-- Advanced Premium Glow Animation (background effect for title) -->
+  <!-- Advanced Premium Glow Animation -->
   <div class="premium-glow"></div>
 
-  <!-- Login UI (shown by default) -->
+  <!-- Login UI -->
   <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
@@ -518,14 +513,9 @@
   </div>
 
   <script>
-    // Configuration - Replace these with your actual Supabase credentials
-    const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
-    // Initialize Supabase
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const currentOrigin = window.location.origin;
-
+    // Configuration - Replace with your deployed backend URL
+    const API_BASE_URL = 'https://your-backend-api.com'; 
+    
     // DOM Elements
     const modal = document.querySelector('.modal');
     const modalButton = document.querySelector('.modal-button');
@@ -666,12 +656,24 @@
       loginSpinner.style.display = 'inline-block';
 
       try {
-        // Sign in with Supabase
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email,
-          password
+        const response = await fetch(`${API_BASE_URL}/api/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password }),
         });
-        if (error) throw error;
+
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'Login failed');
+        }
+        
+        // Store token in localStorage
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('userId', data.userId);
+        
         redirectToMain();
       } catch (error) {
         console.error('Login error:', error);
@@ -720,25 +722,25 @@
       signupSpinner.style.display = 'inline-block';
 
       try {
-        // Sign up with Supabase
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: currentOrigin + '/verify.html'
-          }
+        const response = await fetch(`${API_BASE_URL}/api/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email, password }),
         });
-        if (error) throw error;
-        if (data.user && data.user.identities && data.user.identities.length === 0) {
-          throw new Error('User already registered');
+
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'Registration failed');
         }
-        alert('Account created! Please check your email to verify your account.');
+        
+        alert('Account created successfully! Please login.');
         switchToLogin();
       } catch (error) {
         console.error('Signup error:', error);
-        const errorMsg = error.message && error.message.includes('already registered') 
-          ? 'This email is already registered. Please login instead.' 
-          : (error.message || 'Signup failed. Please try again.');
+        const errorMsg = error.message || 'Signup failed. Please try again.';
         showError('signup-email-error', errorMsg);
       } finally {
         signupBtn.disabled = false;
@@ -750,13 +752,7 @@
     // Social login function
     async function handleSocialLogin(provider) {
       try {
-        const { error } = await supabaseClient.auth.signInWithOAuth({
-          provider: provider,
-          options: {
-            redirectTo: currentOrigin
-          }
-        });
-        if (error) throw error;
+        window.location.href = `${API_BASE_URL}/auth/${provider}`;
       } catch (error) {
         console.error(`${provider} login error:`, error);
         alert(`Failed to login with ${provider}: ${error.message}`);
@@ -767,30 +763,14 @@
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
     document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
 
-    // Check for existing session on page load
-    async function checkAuthStatus() {
-      try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-          console.log('User is logged in:', session.user);
-          redirectToMain();
-        }
-      } catch (error) {
-        console.error('Session check error:', error);
+    // Check auth status on page load
+    function checkAuthStatus() {
+      const token = localStorage.getItem('token');
+      if (token) {
+        redirectToMain();
       }
     }
     checkAuthStatus();
-
-    // Listen for auth state changes
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      console.log('Auth state changed:', event, session);
-      if (event === 'SIGNED_IN') {
-        console.log('User signed in:', session.user);
-        redirectToMain();
-      } else if (event === 'SIGNED_OUT') {
-        console.log('User signed out');
-      }
-    });
   </script>
 </body>
 </html>
