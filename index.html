@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AutoPas24 Login/Sign-Up</title>
+  <title>AutoPas24 </title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -534,6 +534,9 @@
     // Initialize Supabase
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     
+    // Get the current origin (works for both localhost and production)
+    const currentOrigin = window.location.origin;
+    
     // DOM Elements
     const modal = document.querySelector('.modal');
     const modalButton = document.querySelector('.modal-button');
@@ -689,7 +692,7 @@
         if (error) throw error;
         
         // Redirect to dashboard
-        window.location.href = "/dashboard.html";
+        window.location.href = "dashboard.html";
         
       } catch (error) {
         console.error('Login error:', error);
@@ -749,7 +752,7 @@
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin + '/verify.html'
+            emailRedirectTo: currentOrigin + 'main.html'
           }
         });
         
@@ -782,7 +785,7 @@
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: provider,
           options: {
-            redirectTo: window.location.origin + '/dashboard.html'
+            redirectTo: currentOrigin + 'main.html'
           }
         });
         
@@ -795,10 +798,8 @@
     }
     
     // Add event listeners for social buttons
-    document.getElementById('googleLoginBtn')?.addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('facebookLoginBtn')?.addEventListener('click', () => handleSocialLogin('facebook'));
-    document.getElementById('googleSignupBtn')?.addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('facebookSignupBtn')?.addEventListener('click', () => handleSocialLogin('facebook'));
+    document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('facebookSignupBtn').addEventListener('click', () => handleSocialLogin('facebook'));
     
     // Check for existing session on page load
     async function checkAuthStatus() {
@@ -807,7 +808,7 @@
         
         if (session) {
           console.log('User is logged in:', session.user);
-          window.location.href = "/dashboard.html";
+          window.location.href = "main.html";
         }
       } catch (error) {
         console.error('Session check error:', error);
