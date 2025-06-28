@@ -364,124 +364,6 @@
     .social-button i {
       font-size: 1.2em;
     }
-    /* Main.html styles */
-    .dashboard {
-      display: none;
-      padding: 20px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 0;
-      border-bottom: 1px solid #eee;
-      margin-bottom: 30px;
-    }
-    .logo {
-      font-size: 24px;
-      font-weight: 700;
-      color: #55311c;
-    }
-    .logout-btn {
-      background: #8c7569;
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-    .logout-btn:hover {
-      background: #55311c;
-    }
-    .gate-control {
-      background: white;
-      border-radius: 8px;
-      padding: 20px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      margin-bottom: 30px;
-    }
-    .control-title {
-      font-size: 20px;
-      margin-bottom: 20px;
-      color: #55311c;
-    }
-    .control-buttons {
-      display: flex;
-      gap: 15px;
-    }
-    .control-btn {
-      flex: 1;
-      padding: 15px;
-      border: none;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-    .open-btn {
-      background: #2ecc71;
-      color: white;
-    }
-    .close-btn {
-      background: #e74c3c;
-      color: white;
-    }
-    .status-btn {
-      background: #3498db;
-      color: white;
-    }
-    .control-btn:hover {
-      opacity: 0.9;
-      transform: translateY(-2px);
-    }
-    .gate-status {
-      margin-top: 20px;
-      padding: 15px;
-      border-radius: 6px;
-      background: #f8f9fa;
-      font-weight: 600;
-    }
-    .open {
-      color: #2ecc71;
-    }
-    .closed {
-      color: #e74c3c;
-    }
-    .activity-log {
-      background: white;
-      border-radius: 8px;
-      padding: 20px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-    .log-title {
-      font-size: 20px;
-      margin-bottom: 20px;
-      color: #55311c;
-    }
-    .log-list {
-      max-height: 400px;
-      overflow-y: auto;
-    }
-    .log-item {
-      padding: 10px 0;
-      border-bottom: 1px solid #eee;
-      display: flex;
-      justify-content: space-between;
-    }
-    .log-item:last-child {
-      border-bottom: none;
-    }
-    .log-time {
-      color: #666;
-      font-size: 14px;
-    }
-    .log-action {
-      font-weight: 600;
-    }
   </style>
 </head>
 <body>
@@ -582,44 +464,6 @@
     <button class="modal-button" onclick="openModal()">Click here to login</button>
   </div>
 
-  <!-- Dashboard UI (hidden by default) -->
-  <div class="dashboard" id="dashboard">
-    <div class="header">
-      <div class="logo">AutoPas24</div>
-      <button class="logout-btn" id="logoutBtn">
-        <i class="fas fa-sign-out-alt"></i> Logout
-      </button>
-    </div>
-    
-    <div class="gate-control">
-      <h2 class="control-title">Gate Control</h2>
-      <div class="control-buttons">
-        <button class="control-btn open-btn" id="openBtn">
-          <i class="fas fa-door-open"></i> Open Gate
-        </button>
-        <button class="control-btn close-btn" id="closeBtn">
-          <i class="fas fa-door-closed"></i> Close Gate
-        </button>
-        <button class="control-btn status-btn" id="statusBtn">
-          <i class="fas fa-sync-alt"></i> Check Status
-        </button>
-      </div>
-      <div class="gate-status" id="gateStatus">
-        Current status: <span id="statusText">Unknown</span>
-      </div>
-    </div>
-    
-    <div class="activity-log">
-      <h2 class="log-title">Activity Log</h2>
-      <div class="log-list" id="logList">
-        <div class="log-item">
-          <span class="log-action">System initialized</span>
-          <span class="log-time" id="currentTime"></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
     // Configuration - Replace these with your actual Supabase credentials
     const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
@@ -637,19 +481,6 @@
     const closeButton = document.querySelector('.close-button');
     const formLogin = document.querySelector('.form-login');
     const formSignup = document.querySelector('.form-signup');
-    const dashboard = document.getElementById('dashboard');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const statusText = document.getElementById('statusText');
-    const logList = document.getElementById('logList');
-    const currentTime = document.getElementById('currentTime');
-    
-    // Set current time
-    function updateTime() {
-      const now = new Date();
-      currentTime.textContent = now.toLocaleString();
-    }
-    setInterval(updateTime, 1000);
-    updateTime();
     
     // Password toggle functionality
     document.querySelectorAll('.toggle-password').forEach(icon => {
@@ -755,68 +586,10 @@
       }
     });
     
-    // Show dashboard and hide login
-    function showDashboard() {
-      document.querySelector('.container').style.display = 'none';
-      document.querySelector('.scroll-down').style.display = 'none';
-      modal.style.display = 'none';
-      dashboard.style.display = 'block';
-      
-      // Add sample log entries
-      addLogEntry('User logged in');
-      updateGateStatus('closed');
+    // Redirect to main.html after successful login
+    function redirectToMain() {
+      window.location.href = 'main.html';
     }
-    
-    // Add log entry
-    function addLogEntry(action) {
-      const now = new Date();
-      const logItem = document.createElement('div');
-      logItem.className = 'log-item';
-      logItem.innerHTML = `
-        <span class="log-action">${action}</span>
-        <span class="log-time">${now.toLocaleString()}</span>
-      `;
-      logList.insertBefore(logItem, logList.firstChild);
-    }
-    
-    // Update gate status display
-    function updateGateStatus(status) {
-      statusText.textContent = status.charAt(0).toUpperCase() + status.slice(1);
-      statusText.className = status;
-      addLogEntry(`Gate ${status}`);
-    }
-    
-    // Gate control buttons
-    document.getElementById('openBtn').addEventListener('click', () => {
-      updateGateStatus('open');
-    });
-    
-    document.getElementById('closeBtn').addEventListener('click', () => {
-      updateGateStatus('closed');
-    });
-    
-    document.getElementById('statusBtn').addEventListener('click', () => {
-      addLogEntry('Status checked');
-    });
-    
-    // Logout function
-    logoutBtn.addEventListener('click', async () => {
-      try {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) throw error;
-        
-        // Hide dashboard and show login
-        dashboard.style.display = 'none';
-        document.querySelector('.container').style.display = 'block';
-        document.querySelector('.scroll-down').style.display = 'flex';
-        modal.style.display = 'flex';
-        
-        addLogEntry('User logged out');
-      } catch (error) {
-        console.error('Logout error:', error);
-        alert('Logout failed: ' + error.message);
-      }
-    });
     
     // Login function
     document.getElementById('loginBtn').addEventListener('click', async function() {
@@ -861,8 +634,8 @@
         
         if (error) throw error;
         
-        // Show dashboard
-        showDashboard();
+        // Redirect to main.html
+        redirectToMain();
         
       } catch (error) {
         console.error('Login error:', error);
@@ -978,7 +751,7 @@
         
         if (session) {
           console.log('User is logged in:', session.user);
-          showDashboard();
+          redirectToMain();
         }
       } catch (error) {
         console.error('Session check error:', error);
@@ -994,7 +767,7 @@
       
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session.user);
-        showDashboard();
+        redirectToMain();
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out');
       }
