@@ -726,34 +726,6 @@
       window.location.href = 'main.html';
     }
 
-    // Store user login details in login_users table
-    async function storeLoginDetails(userId, email) {
-      try {
-        const { data, error } = await supabase
-          .from('login_users')
-          .upsert([
-            { 
-              user_id: userId,
-              email: email,
-              last_login: new Date().toISOString(),
-              login_count: 1
-            }
-          ], { onConflict: 'user_id' })
-          .select();
-          
-        if (error) throw error;
-        
-        // If user exists, increment login count
-        if (data && data.length > 0) {
-          await supabase.rpc('increment_login_count', {
-            user_id: userId
-          });
-        }
-      } catch (error) {
-        console.error('Error storing login details:', error);
-      }
-    }
-
     // Login function with Supabase
     document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
@@ -797,9 +769,6 @@
         } else {
           sessionStorage.setItem('supabase_session', JSON.stringify(data.session));
         }
-
-        // Store login details in database
-        await storeLoginDetails(data.user.id, email);
 
         redirectToMain();
       } catch (error) {
@@ -875,9 +844,6 @@
           if (loginError) throw loginError;
 
           localStorage.setItem('supabase_session', JSON.stringify(loginData.session));
-          
-          // Store initial login details
-          await storeLoginDetails(loginData.user.id, email);
           
           redirectToMain();
         }
