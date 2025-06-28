@@ -6,7 +6,6 @@
   <title>AutoPas24</title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -34,8 +33,6 @@
       z-index: 10;
       pointer-events: none;
     }
-
-    /* ---------- Advanced Premium Animation ---------- */
     .scroll-down::after {
       content: '';
       display: block;
@@ -71,8 +68,6 @@
       0%,100% { opacity: 0.7; }
       50% { opacity: 1; }
     }
-    /* ----------------------------------------------- */
-
     .modal {
       position: fixed;
       left: 0;
@@ -414,16 +409,61 @@
     .social-button i {
       font-size: 1.2em;
     }
+    /* Forgot Password Modal */
+    .forgot-password-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .forgot-password-container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      position: relative;
+    }
+    .forgot-password-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      cursor: pointer;
+      font-size: 20px;
+      color: #666;
+    }
+    .forgot-password-title {
+      font-size: 22px;
+      margin-bottom: 20px;
+      color: #55311c;
+    }
+    .forgot-password-desc {
+      margin-bottom: 20px;
+      color: #666;
+    }
+    .success-message {
+      color: #2ecc71;
+      display: none;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
-  <!-- Advanced Premium Glow Animation (background effect for title) -->
+  <!-- Advanced Premium Glow Animation -->
   <div class="premium-glow"></div>
 
-  <!-- Login UI (shown by default) -->
+  <!-- Login UI -->
   <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
+  <!-- Main Modal -->
   <div class="modal">
     <div class="modal-container">
       <div class="modal-left">
@@ -448,7 +488,7 @@
             <label class="remember-me">
               <input type="checkbox" id="rememberMe"> Remember me
             </label>
-            <a href="#" class="forgot-password">Forgot Password?</a>
+            <a href="#" class="forgot-password" id="forgotPasswordLink">Forgot Password?</a>
           </div>
           
           <button class="input-button" id="loginBtn" type="button">
@@ -517,14 +557,35 @@
     <button class="modal-button" type="button" onclick="openModal()">Click here to login</button>
   </div>
 
-  <script>
-    // Configuration - Replace these with your actual Supabase credentials
-    const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
-    // Initialize Supabase
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  <!-- Forgot Password Modal -->
+  <div class="forgot-password-modal" id="forgotPasswordModal">
+    <div class="forgot-password-container">
+      <span class="forgot-password-close" id="forgotPasswordClose">&times;</span>
+      <h2 class="forgot-password-title">Reset Password</h2>
+      <p class="forgot-password-desc">Enter your email address and we'll send you a link to reset your password.</p>
+      
+      <div class="input-block">
+        <label for="forgotEmail" class="input-label">Email</label>
+        <input type="email" id="forgotEmail" placeholder="Enter your email" required>
+      </div>
+      <div id="forgot-email-error" class="error-message"></div>
+      <div id="forgot-success-message" class="success-message"></div>
+      
+      <button class="input-button" id="sendResetLinkBtn" type="button">
+        <span id="resetLinkText">Send Reset Link</span>
+        <span id="resetLinkSpinner" class="spinner" style="display:none;"></span>
+      </button>
+    </div>
+  </div>
 
-    const currentOrigin = window.location.origin;
+  <!-- Add Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <script>
+    // Initialize Supabase
+    const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
+    const supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
     // DOM Elements
     const modal = document.querySelector('.modal');
@@ -532,6 +593,10 @@
     const closeButton = document.querySelector('.close-button');
     const formLogin = document.querySelector('.form-login');
     const formSignup = document.querySelector('.form-signup');
+    const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    const forgotPasswordClose = document.getElementById('forgotPasswordClose');
+    const sendResetLinkBtn = document.getElementById('sendResetLinkBtn');
 
     // Password toggle functionality
     document.querySelectorAll('.toggle-password').forEach(icon => {
@@ -601,9 +666,11 @@
     function openModal() {
       modal.classList.add('is-open');
     }
+    
     function closeModal() {
       modal.classList.remove('is-open');
     }
+    
     function switchToSignup() {
       formLogin.classList.remove('active');
       formSignup.classList.add('active');
@@ -611,6 +678,7 @@
         el.classList.remove('show');
       });
     }
+    
     function switchToLogin() {
       formSignup.classList.remove('active');
       formLogin.classList.add('active');
@@ -619,27 +687,77 @@
       });
     }
 
-    // Event listeners for modal
+    // Forgot password modal functions
+    function openForgotPasswordModal() {
+      forgotPasswordModal.style.display = 'flex';
+      document.getElementById('forgotEmail').value = document.getElementById('email').value || '';
+    }
+    
+    function closeForgotPasswordModal() {
+      forgotPasswordModal.style.display = 'none';
+      document.getElementById('forgot-email-error').classList.remove('show');
+      document.getElementById('forgot-success-message').style.display = 'none';
+    }
+
+    // Event listeners for modals
     modalButton.addEventListener('click', openModal);
     closeButton.addEventListener('click', closeModal);
+    forgotPasswordLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      openForgotPasswordModal();
+    });
+    forgotPasswordClose.addEventListener('click', closeForgotPasswordModal);
 
-    // Close modal when clicking outside
+    // Close modals when clicking outside
     modal.addEventListener('click', function(e) {
       if (e.target === modal) {
         closeModal();
       }
     });
+    
+    forgotPasswordModal.addEventListener('click', function(e) {
+      if (e.target === forgotPasswordModal) {
+        closeForgotPasswordModal();
+      }
+    });
 
-    // Redirect to main.html after successful login
+    // Redirect to main.html
     function redirectToMain() {
       window.location.href = 'main.html';
     }
 
-    // Login function
+    // Store user login details in login_users table
+    async function storeLoginDetails(userId, email) {
+      try {
+        const { data, error } = await supabase
+          .from('login_users')
+          .upsert([
+            { 
+              user_id: userId,
+              email: email,
+              last_login: new Date().toISOString(),
+              login_count: 1
+            }
+          ], { onConflict: 'user_id' })
+          .select();
+          
+        if (error) throw error;
+        
+        // If user exists, increment login count
+        if (data && data.length > 0) {
+          await supabase.rpc('increment_login_count', {
+            user_id: userId
+          });
+        }
+      } catch (error) {
+        console.error('Error storing login details:', error);
+      }
+    }
+
+    // Login function with Supabase
     document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      const rememberMe = document.getElementById('rememberMe').checked;
 
       // Validate inputs
       let isValid = true;
@@ -666,12 +784,23 @@
       loginSpinner.style.display = 'inline-block';
 
       try {
-        // Sign in with Supabase
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email,
-          password
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email,
+          password: password
         });
+
         if (error) throw error;
+
+        // Store user session
+        if (document.getElementById('rememberMe').checked) {
+          localStorage.setItem('supabase_session', JSON.stringify(data.session));
+        } else {
+          sessionStorage.setItem('supabase_session', JSON.stringify(data.session));
+        }
+
+        // Store login details in database
+        await storeLoginDetails(data.user.id, email);
+
         redirectToMain();
       } catch (error) {
         console.error('Login error:', error);
@@ -683,7 +812,7 @@
       }
     });
 
-    // Signup function
+    // Signup function with Supabase
     document.getElementById('signupBtn').addEventListener('click', async function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
@@ -720,26 +849,41 @@
       signupSpinner.style.display = 'inline-block';
 
       try {
-        // Sign up with Supabase
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
+        const { data, error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
           options: {
-            emailRedirectTo: currentOrigin + '/verify.html'
+            data: {
+              signup_date: new Date().toISOString()
+            }
           }
         });
+
         if (error) throw error;
-        if (data.user && data.user.identities && data.user.identities.length === 0) {
-          throw new Error('User already registered');
+
+        // Check if email confirmation is required
+        if (data.user?.identities?.length === 0) {
+          alert('Confirmation email sent! Please check your inbox.');
+          switchToLogin();
+        } else {
+          // Auto-login after signup
+          const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+          if (loginError) throw loginError;
+
+          localStorage.setItem('supabase_session', JSON.stringify(loginData.session));
+          
+          // Store initial login details
+          await storeLoginDetails(loginData.user.id, email);
+          
+          redirectToMain();
         }
-        alert('Account created! Please check your email to verify your account.');
-        switchToLogin();
       } catch (error) {
         console.error('Signup error:', error);
-        const errorMsg = error.message && error.message.includes('already registered') 
-          ? 'This email is already registered. Please login instead.' 
-          : (error.message || 'Signup failed. Please try again.');
-        showError('signup-email-error', errorMsg);
+        showError('signup-email-error', error.message || 'Signup failed. Please try again.');
       } finally {
         signupBtn.disabled = false;
         signupText.textContent = 'Sign Up';
@@ -747,15 +891,60 @@
       }
     });
 
-    // Social login function
+    // Forgot password function
+    sendResetLinkBtn.addEventListener('click', async function() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      
+      if (!validateEmail(email)) {
+        showError('forgot-email-error', 'Please enter a valid email');
+        return;
+      }
+      
+      // Show loading state
+      const resetLinkText = document.getElementById('resetLinkText');
+      const resetLinkSpinner = document.getElementById('resetLinkSpinner');
+      sendResetLinkBtn.disabled = true;
+      resetLinkText.textContent = 'Sending...';
+      resetLinkSpinner.style.display = 'inline-block';
+      
+      try {
+        const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/reset-password.html'
+        });
+
+        if (error) throw error;
+        
+        // Show success message
+        document.getElementById('forgot-email-error').classList.remove('show');
+        document.getElementById('forgot-success-message').textContent = 'Password reset link sent! Check your email.';
+        document.getElementById('forgot-success-message').style.display = 'block';
+        
+        // Reset button state after delay
+        setTimeout(() => {
+          resetLinkText.textContent = 'Send Reset Link';
+          resetLinkSpinner.style.display = 'none';
+          sendResetLinkBtn.disabled = false;
+        }, 2000);
+        
+      } catch (error) {
+        console.error('Password reset error:', error);
+        showError('forgot-email-error', error.message || 'Failed to send reset email');
+        resetLinkText.textContent = 'Send Reset Link';
+        resetLinkSpinner.style.display = 'none';
+        sendResetLinkBtn.disabled = false;
+      }
+    });
+
+    // Social login with Supabase
     async function handleSocialLogin(provider) {
       try {
-        const { error } = await supabaseClient.auth.signInWithOAuth({
+        const { data, error } = await supabase.auth.signInWithOAuth({
           provider: provider,
           options: {
-            redirectTo: currentOrigin
+            redirectTo: window.location.origin + '/main.html'
           }
         });
+
         if (error) throw error;
       } catch (error) {
         console.error(`${provider} login error:`, error);
@@ -763,34 +952,30 @@
       }
     }
 
-    // Add event listeners for social buttons
+    // Update social login buttons
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
     document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
 
-    // Check for existing session on page load
+    // Check auth status on page load
     async function checkAuthStatus() {
       try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-          console.log('User is logged in:', session.user);
-          redirectToMain();
+        // Check for existing session
+        const storedSession = localStorage.getItem('supabase_session') || sessionStorage.getItem('supabase_session');
+        if (storedSession) {
+          const { data, error } = await supabase.auth.setSession(JSON.parse(storedSession));
+          if (!error && data.session) {
+            redirectToMain();
+          }
         }
       } catch (error) {
         console.error('Session check error:', error);
+        // Clear invalid session
+        localStorage.removeItem('supabase_session');
+        sessionStorage.removeItem('supabase_session');
       }
     }
+    
     checkAuthStatus();
-
-    // Listen for auth state changes
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      console.log('Auth state changed:', event, session);
-      if (event === 'SIGNED_IN') {
-        console.log('User signed in:', session.user);
-        redirectToMain();
-      } else if (event === 'SIGNED_OUT') {
-        console.log('User signed out');
-      }
-    });
   </script>
 </body>
 </html>
