@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -371,18 +370,6 @@
       z-index: 2;
     }
 
-    @media (max-width: 750px) {
-      .modal-container {
-        width: 90%;
-      }
-      .modal-right {
-        display: none;
-      }
-      .modal-left {
-        padding: 40px 20px 20px;
-      }
-    }
-
     /* Loading spinner */
     .spinner {
       display: inline-block;
@@ -398,49 +385,22 @@
       to { transform: rotate(360deg); }
     }
 
-
-
-
-
-
-
-
-
-.social-buttons {
-  display: flex;
-  justify-content: space-around;
-  margin-top: 1rem;
-}
-
-.social-button {
-  background-color: #f1f1f1;
-  border: none;
-  border-radius: 6px;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  transition: background-color 0.2s ease;
-}
-
-.social-button:hover {
-  background-color: #ddd;
-}
-
-.social-button i {
-  font-size: 1.2em;
-}
-
-
-
-    
+    @media (max-width: 750px) {
+      .modal-container {
+        width: 90%;
+      }
+      .modal-right {
+        display: none;
+      }
+      .modal-left {
+        padding: 40px 20px 20px;
+      }
+    }
   </style>
 </head>
 <body>
   <!-- Scroll-down prompt and container -->
-  <div class="scroll-down">WELLCOME TO AUTOPAS24</div>
+  <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
   <!-- Modal UI -->
@@ -477,7 +437,7 @@
             <span id="loginSpinner" class="spinner" style="display:none;"></span>
           </button>
           
-        <!--<div class="divider">OR</div>
+          <div class="divider">OR</div>
           
           <div class="social-buttons">
             <button class="social-button" id="googleLoginBtn">
@@ -486,7 +446,7 @@
             <button class="social-button" id="facebookLoginBtn">
               <i class="fab fa-facebook-f"></i> Facebook
             </button>
-          </div>.-->
+          </div>
           
           <p class="sign-up">Don't have an account? <a onclick="switchToSignup()">Sign up now</a></p>
         </div>
@@ -725,7 +685,7 @@
       }
     });
     
-    // Signup function - FIXED VERSION
+    // Signup function
     document.getElementById('signupBtn').addEventListener('click', async function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
@@ -799,10 +759,10 @@
       }
     });
     
-    // Social login functions
+    // Social login function
     async function handleSocialLogin(provider) {
       try {
-        const { data, error } = await supabaseClient.auth.signInWithOAuth({
+        const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: provider,
           options: {
             redirectTo: window.location.origin
@@ -810,9 +770,6 @@
         });
         
         if (error) throw error;
-        
-        alert(`Logged in with ${provider}! Redirecting...`);
-        // window.location.href = '/dashboard';
         
       } catch (error) {
         console.error(`${provider} login error:`, error);
@@ -845,35 +802,12 @@
       
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session.user);
+        alert('Login successful! Redirecting...');
+        // window.location.href = '/dashboard';
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out');
       }
     });
-
-
-
-
-
-document.getElementById("googleSignupBtn").addEventListener("click", async () => {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-  });
-  if (error) alert("Google login failed: " + error.message);
-});
-
-document.getElementById("facebookSignupBtn").addEventListener("click", async () => {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "facebook",
-  });
-  if (error) alert("Facebook login failed: " + error.message);
-});
-
-
-
-
-
-
-    
   </script>
 </body>
 </html>
