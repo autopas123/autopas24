@@ -3,25 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AutoPas24 Login/Sign-Up</title>
+  <title>AutoPas24</title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: "Nunito", sans-serif;
       color: rgba(0, 0, 0, 0.7);
     }
-
     .container {
       height: 200vh;
       background: url('https://images.unsplash.com/photo-1538137524007-21e48fa42f3f?auto=format&fit=crop&w=1834&q=80') center/cover no-repeat;
     }
-
     .scroll-down {
       position: fixed;
       top: 50%;
@@ -35,7 +31,6 @@
       font-size: 32px;
       font-weight: 800;
     }
-
     .modal {
       position: fixed;
       left: 0;
@@ -49,7 +44,6 @@
       justify-content: center;
       transition: 0.4s;
     }
-
     .modal-container {
       display: flex;
       max-width: 720px;
@@ -64,19 +58,16 @@
       transform: translateY(100px) scale(0.4);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
-
     .modal-title {
       font-size: 26px;
       margin: 0;
       font-weight: 700;
       color: #55311c;
     }
-
     .modal-desc {
       margin: 6px 0 30px 0;
       color: #666;
     }
-
     .modal-left {
       padding: 60px 30px 20px;
       background: #fff;
@@ -85,7 +76,6 @@
       transform: translateY(80px);
       opacity: 0;
     }
-
     .modal-right {
       flex: 2;
       font-size: 0;
@@ -93,7 +83,6 @@
       transition: 0.3s;
       position: relative;
     }
-
     .modal-right img {
       width: 100%;
       height: 100%;
@@ -101,7 +90,6 @@
       object-fit: cover;
       transition: 1.2s;
     }
-
     .modal-button {
       color: #7a6358;
       font-family: "Nunito", sans-serif;
@@ -115,12 +103,10 @@
       transition: 0.3s;
       font-weight: 600;
     }
-
     .modal-button:hover {
       background: rgba(255, 255, 255, 0.9);
       transform: translateY(-2px);
     }
-
     .input-block {
       display: flex;
       flex-direction: column;
@@ -131,7 +117,6 @@
       transition: 0.3s;
       position: relative;
     }
-
     .input-block input {
       outline: 0;
       border: 0;
@@ -140,12 +125,10 @@
       background: transparent;
       width: calc(100% - 30px);
     }
-
     .input-block input::placeholder {
       color: #ccc;
       opacity: 1;
     }
-
     .input-label {
       font-size: 11px;
       text-transform: uppercase;
@@ -154,16 +137,13 @@
       color: #8c7569;
       transition: 0.3s;
     }
-
     .input-block:focus-within {
       border-color: #8c7569;
       box-shadow: 0 0 0 2px rgba(140, 117, 105, 0.2);
     }
-
     .input-block:focus-within .input-label {
       color: rgba(140, 117, 105, 0.8);
     }
-
     .input-button {
       padding: 12px 16px;
       border: 0;
@@ -176,53 +156,44 @@
       font-weight: 600;
       width: 100%;
     }
-
     .input-button:hover {
       background: #55311c;
     }
-
     .input-button:disabled {
       background: #ccc;
       cursor: not-allowed;
     }
-
     .modal-buttons {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 20px;
     }
-
     .modal-buttons a {
       color: rgba(51, 51, 51, 0.6);
       font-size: 14px;
       text-decoration: none;
       transition: 0.3s;
     }
-
     .modal-buttons a:hover {
       color: #8c7569;
       text-decoration: underline;
     }
-
     .sign-up {
       margin: 20px 0 0;
       font-size: 14px;
       text-align: center;
       color: #666;
     }
-
     .sign-up a {
       color: #8c7569;
       cursor: pointer;
       text-decoration: none;
       font-weight: 600;
     }
-
     .sign-up a:hover {
       text-decoration: underline;
     }
-
     .icon-button {
       position: absolute;
       right: 20px;
@@ -241,48 +212,39 @@
       border-radius: 50%;
       transition: 0.3s;
     }
-
     .icon-button:hover {
       background: rgba(0, 0, 0, 0.05);
       color: #333;
     }
-
     .modal.is-open {
       height: 100%;
       background: rgba(51, 51, 51, 0.85);
       backdrop-filter: blur(4px);
     }
-
     .modal.is-open .modal-button {
       opacity: 0;
       pointer-events: none;
     }
-
     .modal.is-open .modal-container {
       opacity: 1;
       pointer-events: auto;
       transform: translateY(0) scale(1);
       transition: 0.6s;
     }
-
     .modal.is-open .modal-left {
       transform: translateY(0);
       opacity: 1;
       transition-delay: 0.1s;
     }
-
     .modal.is-open .modal-right img {
       transform: scale(1);
     }
-
     .form-login, .form-signup {
       display: none;
     }
-
     .form-login.active, .form-signup.active {
       display: block;
     }
-
     .error-message {
       color: #e74c3c;
       font-size: 13px;
@@ -290,11 +252,9 @@
       margin-bottom: 15px;
       display: none;
     }
-
     .error-message.show {
       display: block;
     }
-
     .password-strength {
       height: 4px;
       background: #eee;
@@ -302,21 +262,18 @@
       border-radius: 2px;
       overflow: hidden;
     }
-
     .password-strength-bar {
       height: 100%;
       width: 0;
       background: #e74c3c;
       transition: 0.3s;
     }
-
     .social-buttons {
       display: flex;
       gap: 10px;
       margin: 20px 0;
       justify-content: center;
     }
-
     .social-button {
       background: #f5f5f5;
       border: 1px solid #ddd;
@@ -332,16 +289,13 @@
       color: #333;
       font-weight: 600;
     }
-
     .social-button:hover {
       background: #eee;
       border-color: #ccc;
     }
-
     .social-button i {
       font-size: 16px;
     }
-
     .divider {
       display: flex;
       align-items: center;
@@ -349,7 +303,6 @@
       color: #999;
       font-size: 14px;
     }
-
     .divider::before, .divider::after {
       content: "";
       flex: 1;
@@ -357,7 +310,6 @@
       background: #ddd;
       margin: 0 10px;
     }
-
     .toggle-password {
       position: absolute;
       right: 10px;
@@ -366,7 +318,6 @@
       color: #8c7569;
       z-index: 2;
     }
-
     @media (max-width: 750px) {
       .modal-container {
         width: 90%;
@@ -378,7 +329,6 @@
         padding: 40px 20px 20px;
       }
     }
-
     .spinner {
       display: inline-block;
       width: 20px;
@@ -388,17 +338,14 @@
       border-top-color: #fff;
       animation: spin 1s ease-in-out infinite;
     }
-
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-
     .social-buttons {
       display: flex;
       justify-content: space-around;
       margin-top: 1rem;
     }
-
     .social-button {
       background-color: #f1f1f1;
       border: none;
@@ -411,26 +358,140 @@
       gap: 0.5em;
       transition: background-color 0.2s ease;
     }
-
     .social-button:hover {
       background-color: #ddd;
     }
-
     .social-button i {
       font-size: 1.2em;
+    }
+    /* Main.html styles */
+    .dashboard {
+      display: none;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 30px;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: #55311c;
+    }
+    .logout-btn {
+      background: #8c7569;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .logout-btn:hover {
+      background: #55311c;
+    }
+    .gate-control {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    .control-title {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #55311c;
+    }
+    .control-buttons {
+      display: flex;
+      gap: 15px;
+    }
+    .control-btn {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .open-btn {
+      background: #2ecc71;
+      color: white;
+    }
+    .close-btn {
+      background: #e74c3c;
+      color: white;
+    }
+    .status-btn {
+      background: #3498db;
+      color: white;
+    }
+    .control-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    .gate-status {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 6px;
+      background: #f8f9fa;
+      font-weight: 600;
+    }
+    .open {
+      color: #2ecc71;
+    }
+    .closed {
+      color: #e74c3c;
+    }
+    .activity-log {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .log-title {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #55311c;
+    }
+    .log-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .log-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+    }
+    .log-item:last-child {
+      border-bottom: none;
+    }
+    .log-time {
+      color: #666;
+      font-size: 14px;
+    }
+    .log-action {
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <!-- Scroll-down prompt and container -->
+  <!-- Login UI (shown by default) -->
   <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
-  <!-- Modal UI -->
   <div class="modal">
     <div class="modal-container">
       <div class="modal-left">
-        <!-- Login form -->
         <div class="form-login active">
           <h1 class="modal-title">Welcome to AutoPas24</h1>
           <p class="modal-desc">Login to control your smart gate access.</p>
@@ -464,7 +525,6 @@
           <p class="sign-up">Don't have an account? <a onclick="switchToSignup()">Sign up now</a></p>
         </div>
 
-        <!-- Sign-up form -->
         <div class="form-signup">
           <h1 class="modal-title">Create Account</h1>
           <p class="modal-desc">Join AutoPas24 and manage your gate from anywhere.</p>
@@ -522,6 +582,44 @@
     <button class="modal-button" onclick="openModal()">Click here to login</button>
   </div>
 
+  <!-- Dashboard UI (hidden by default) -->
+  <div class="dashboard" id="dashboard">
+    <div class="header">
+      <div class="logo">AutoPas24</div>
+      <button class="logout-btn" id="logoutBtn">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+    
+    <div class="gate-control">
+      <h2 class="control-title">Gate Control</h2>
+      <div class="control-buttons">
+        <button class="control-btn open-btn" id="openBtn">
+          <i class="fas fa-door-open"></i> Open Gate
+        </button>
+        <button class="control-btn close-btn" id="closeBtn">
+          <i class="fas fa-door-closed"></i> Close Gate
+        </button>
+        <button class="control-btn status-btn" id="statusBtn">
+          <i class="fas fa-sync-alt"></i> Check Status
+        </button>
+      </div>
+      <div class="gate-status" id="gateStatus">
+        Current status: <span id="statusText">Unknown</span>
+      </div>
+    </div>
+    
+    <div class="activity-log">
+      <h2 class="log-title">Activity Log</h2>
+      <div class="log-list" id="logList">
+        <div class="log-item">
+          <span class="log-action">System initialized</span>
+          <span class="log-time" id="currentTime"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Configuration - Replace these with your actual Supabase credentials
     const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
@@ -539,6 +637,19 @@
     const closeButton = document.querySelector('.close-button');
     const formLogin = document.querySelector('.form-login');
     const formSignup = document.querySelector('.form-signup');
+    const dashboard = document.getElementById('dashboard');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const statusText = document.getElementById('statusText');
+    const logList = document.getElementById('logList');
+    const currentTime = document.getElementById('currentTime');
+    
+    // Set current time
+    function updateTime() {
+      const now = new Date();
+      currentTime.textContent = now.toLocaleString();
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
     
     // Password toggle functionality
     document.querySelectorAll('.toggle-password').forEach(icon => {
@@ -644,6 +755,69 @@
       }
     });
     
+    // Show dashboard and hide login
+    function showDashboard() {
+      document.querySelector('.container').style.display = 'none';
+      document.querySelector('.scroll-down').style.display = 'none';
+      modal.style.display = 'none';
+      dashboard.style.display = 'block';
+      
+      // Add sample log entries
+      addLogEntry('User logged in');
+      updateGateStatus('closed');
+    }
+    
+    // Add log entry
+    function addLogEntry(action) {
+      const now = new Date();
+      const logItem = document.createElement('div');
+      logItem.className = 'log-item';
+      logItem.innerHTML = `
+        <span class="log-action">${action}</span>
+        <span class="log-time">${now.toLocaleString()}</span>
+      `;
+      logList.insertBefore(logItem, logList.firstChild);
+    }
+    
+    // Update gate status display
+    function updateGateStatus(status) {
+      statusText.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+      statusText.className = status;
+      addLogEntry(`Gate ${status}`);
+    }
+    
+    // Gate control buttons
+    document.getElementById('openBtn').addEventListener('click', () => {
+      updateGateStatus('open');
+    });
+    
+    document.getElementById('closeBtn').addEventListener('click', () => {
+      updateGateStatus('closed');
+    });
+    
+    document.getElementById('statusBtn').addEventListener('click', () => {
+      addLogEntry('Status checked');
+    });
+    
+    // Logout function
+    logoutBtn.addEventListener('click', async () => {
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+        
+        // Hide dashboard and show login
+        dashboard.style.display = 'none';
+        document.querySelector('.container').style.display = 'block';
+        document.querySelector('.scroll-down').style.display = 'flex';
+        modal.style.display = 'flex';
+        
+        addLogEntry('User logged out');
+      } catch (error) {
+        console.error('Logout error:', error);
+        alert('Logout failed: ' + error.message);
+      }
+    });
+    
     // Login function
     document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
@@ -687,8 +861,8 @@
         
         if (error) throw error;
         
-        // Redirect to dashboard
-        window.location.href = "dashboard.html";
+        // Show dashboard
+        showDashboard();
         
       } catch (error) {
         console.error('Login error:', error);
@@ -781,7 +955,7 @@
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: provider,
           options: {
-            redirectTo: currentOrigin + '/dashboard.html'
+            redirectTo: currentOrigin
           }
         });
         
@@ -804,7 +978,7 @@
         
         if (session) {
           console.log('User is logged in:', session.user);
-          window.location.href = "dashboard.html";
+          showDashboard();
         }
       } catch (error) {
         console.error('Session check error:', error);
@@ -820,7 +994,7 @@
       
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session.user);
-        window.location.href = "main.html";
+        showDashboard();
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out');
       }
