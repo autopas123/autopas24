@@ -513,9 +513,6 @@
   </div>
 
   <script>
-    // Configuration - Replace with your deployed backend URL
-    const API_BASE_URL = 'https://your-backend-api.com'; 
-    
     // DOM Elements
     const modal = document.querySelector('.modal');
     const modalButton = document.querySelector('.modal-button');
@@ -620,16 +617,15 @@
       }
     });
 
-    // Redirect to main.html after successful login
+    // Redirect to main.html
     function redirectToMain() {
       window.location.href = 'main.html';
     }
 
-    // Login function
-    document.getElementById('loginBtn').addEventListener('click', async function() {
+    // Login function - now just validates and redirects
+    document.getElementById('loginBtn').addEventListener('click', function() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      const rememberMe = document.getElementById('rememberMe').checked;
 
       // Validate inputs
       let isValid = true;
@@ -647,7 +643,7 @@
       }
       if (!isValid) return;
 
-      // Show loading state
+      // Show loading state briefly
       const loginBtn = document.getElementById('loginBtn');
       const loginText = document.getElementById('loginText');
       const loginSpinner = document.getElementById('loginSpinner');
@@ -655,38 +651,14 @@
       loginText.textContent = 'Logging in...';
       loginSpinner.style.display = 'inline-block';
 
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/login`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email, password }),
-        });
-
-        const data = await response.json();
-        
-        if (!response.ok) {
-          throw new Error(data.error || 'Login failed');
-        }
-        
-        // Store token in localStorage
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('userId', data.userId);
-        
+      // Simulate a brief delay for UX purposes
+      setTimeout(() => {
         redirectToMain();
-      } catch (error) {
-        console.error('Login error:', error);
-        showError('password-error', error.message || 'Login failed. Please try again.');
-      } finally {
-        loginBtn.disabled = false;
-        loginText.textContent = 'Login';
-        loginSpinner.style.display = 'none';
-      }
+      }, 800);
     });
 
-    // Signup function
-    document.getElementById('signupBtn').addEventListener('click', async function() {
+    // Signup function - now just validates and redirects
+    document.getElementById('signupBtn').addEventListener('click', function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
       const confirmPassword = document.getElementById('confirmPassword').value;
@@ -713,7 +685,7 @@
       }
       if (!isValid) return;
 
-      // Show loading state
+      // Show loading state briefly
       const signupBtn = document.getElementById('signupBtn');
       const signupText = document.getElementById('signupText');
       const signupSpinner = document.getElementById('signupSpinner');
@@ -721,56 +693,23 @@
       signupText.textContent = 'Creating account...';
       signupSpinner.style.display = 'inline-block';
 
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/register`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ email, password }),
-        });
-
-        const data = await response.json();
-        
-        if (!response.ok) {
-          throw new Error(data.error || 'Registration failed');
-        }
-        
-        alert('Account created successfully! Please login.');
-        switchToLogin();
-      } catch (error) {
-        console.error('Signup error:', error);
-        const errorMsg = error.message || 'Signup failed. Please try again.';
-        showError('signup-email-error', errorMsg);
-      } finally {
-        signupBtn.disabled = false;
-        signupText.textContent = 'Sign Up';
-        signupSpinner.style.display = 'none';
-      }
+      // Simulate a brief delay for UX purposes
+      setTimeout(() => {
+        alert('Account created successfully! Redirecting to main page...');
+        redirectToMain();
+      }, 800);
     });
 
-    // Social login function
-    async function handleSocialLogin(provider) {
-      try {
-        window.location.href = `${API_BASE_URL}/auth/${provider}`;
-      } catch (error) {
-        console.error(`${provider} login error:`, error);
-        alert(`Failed to login with ${provider}: ${error.message}`);
-      }
-    }
-
-    // Add event listeners for social buttons
-    document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
-
-    // Check auth status on page load
-    function checkAuthStatus() {
-      const token = localStorage.getItem('token');
-      if (token) {
-        redirectToMain();
-      }
-    }
-    checkAuthStatus();
+    // Social login buttons - just redirect to main page
+    document.getElementById('googleSignupBtn').addEventListener('click', () => {
+      alert('Google login would redirect to main page');
+      redirectToMain();
+    });
+    
+    document.getElementById('githubSignupBtn').addEventListener('click', () => {
+      alert('GitHub login would redirect to main page');
+      redirectToMain();
+    });
   </script>
 </body>
 </html>
