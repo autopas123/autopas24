@@ -7,6 +7,8 @@
   <title>AutoPas24 Login/Sign-Up</title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
   <!-- Load Supabase client first -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -395,6 +397,45 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+
+
+
+
+
+
+
+
+
+.social-buttons {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 1rem;
+}
+
+.social-button {
+  background-color: #f1f1f1;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  transition: background-color 0.2s ease;
+}
+
+.social-button:hover {
+  background-color: #ddd;
+}
+
+.social-button i {
+  font-size: 1.2em;
+}
+
+
+
+    
   </style>
 </head>
 <body>
@@ -808,6 +849,31 @@
         console.log('User signed out');
       }
     });
+
+
+
+
+
+document.getElementById("googleSignupBtn").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+  });
+  if (error) alert("Google login failed: " + error.message);
+});
+
+document.getElementById("facebookSignupBtn").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "facebook",
+  });
+  if (error) alert("Facebook login failed: " + error.message);
+});
+
+
+
+
+
+
+    
   </script>
 </body>
 </html>
