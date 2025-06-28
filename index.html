@@ -427,7 +427,7 @@
 </head>
 <body>
   <!-- Scroll-down prompt and container -->
-  <div class="scroll-down">WELLCOME TO AUTOPAS24</div>
+  <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
   <!-- Modal UI -->
@@ -464,7 +464,18 @@
             <span id="loginSpinner" class="spinner" style="display:none;"></span>
           </button>
           
-          <div class="sign-up">Don't have an account? <a onclick="switchToSignup()">Sign up now</a></p>
+          <div class="divider">OR</div>
+          
+          <div class="social-buttons">
+            <button class="social-button" id="googleLoginBtn">
+              <i class="fab fa-google"></i> Google
+            </button>
+            <button class="social-button" id="facebookLoginBtn">
+              <i class="fab fa-facebook-f"></i> Facebook
+            </button>
+          </div>
+          
+          <p class="sign-up">Don't have an account? <a onclick="switchToSignup()">Sign up now</a></p>
         </div>
 
         <!-- Sign-up form -->
@@ -775,10 +786,10 @@
       }
     });
     
-    // Social login functions
+    // Social login function
     async function handleSocialLogin(provider) {
       try {
-        const { data, error } = await supabaseClient.auth.signInWithOAuth({
+        const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: provider,
           options: {
             redirectTo: window.location.origin
@@ -787,9 +798,6 @@
         
         if (error) throw error;
         
-        // No need to alert here as the user will be redirected
-        // The auth state change listener will handle the redirect
-        
       } catch (error) {
         console.error(`${provider} login error:`, error);
         alert(`Failed to login with ${provider}: ${error.message}`);
@@ -797,8 +805,10 @@
     }
     
     // Add event listeners for social buttons
-    document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('facebookSignupBtn').addEventListener('click', () => handleSocialLogin('facebook'));
+    document.getElementById('googleLoginBtn')?.addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('facebookLoginBtn')?.addEventListener('click', () => handleSocialLogin('facebook'));
+    document.getElementById('googleSignupBtn')?.addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('facebookSignupBtn')?.addEventListener('click', () => handleSocialLogin('facebook'));
     
     // Check for existing session on page load
     async function checkAuthStatus() {
@@ -806,7 +816,7 @@
       
       if (session) {
         console.log('User is logged in:', session.user);
-        // window.location.href = '/dashboard';
+        window.location.href = 'main.html';
       }
     }
     
@@ -819,8 +829,6 @@
       
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session.user);
-        // Redirect to dashboard after successful login
-        window.location.href = 'main.html';
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out');
       }
