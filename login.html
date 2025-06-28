@@ -1,143 +1,812 @@
-<!-- Pills navs -->
-<ul class="nav nav-pills nav-justified mb-3" id="ex1" role="tablist">
-  <li class="nav-item" role="presentation">
-    <a class="nav-link active" id="tab-login" data-mdb-pill-init href="#pills-login" role="tab"
-      aria-controls="pills-login" aria-selected="true">Login</a>
-  </li>
-  <li class="nav-item" role="presentation">
-    <a class="nav-link" id="tab-register" data-mdb-pill-init href="#pills-register" role="tab"
-      aria-controls="pills-register" aria-selected="false">Register</a>
-  </li>
-</ul>
-<!-- Pills navs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoPas24 Login/Sign-Up</title>
+  <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Load Supabase client first -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
 
-<!-- Pills content -->
-<div class="tab-content">
-  <div class="tab-pane fade show active" id="pills-login" role="tabpanel" aria-labelledby="tab-login">
-    <form>
-      <div class="text-center mb-3">
-        <p>Sign in with:</p>
-        <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-link btn-floating mx-1">
-          <i class="fab fa-facebook-f"></i>
-        </button>
+    body {
+      margin: 0;
+      font-family: "Nunito", sans-serif;
+      color: rgba(0, 0, 0, 0.7);
+    }
 
-        <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-link btn-floating mx-1">
-          <i class="fab fa-google"></i>
-        </button>
+    .container {
+      height: 200vh;
+      background: url('https://images.unsplash.com/photo-1538137524007-21e48fa42f3f?auto=format&fit=crop&w=1834&q=80') center/cover no-repeat;
+    }
 
-        <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-link btn-floating mx-1">
-          <i class="fab fa-twitter"></i>
-        </button>
+    .scroll-down {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #7a6358;
+      font-size: 32px;
+      font-weight: 800;
+    }
 
-        <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-link btn-floating mx-1">
-          <i class="fab fa-github"></i>
-        </button>
-      </div>
+    .modal {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 60px;
+      background: rgba(51, 51, 51, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: 0.4s;
+    }
 
-      <p class="text-center">or:</p>
+    .modal-container {
+      display: flex;
+      max-width: 720px;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s;
+      background: #fff;
+      transform: translateY(100px) scale(0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
 
-      <!-- Email input -->
-      <div data-mdb-input-init class="form-outline mb-4">
-        <input type="email" id="loginName" class="form-control" />
-        <label class="form-label" for="loginName">Email or username</label>
-      </div>
+    .modal-title {
+      font-size: 26px;
+      margin: 0;
+      font-weight: 700;
+      color: #55311c;
+    }
 
-      <!-- Password input -->
-      <div data-mdb-input-init class="form-outline mb-4">
-        <input type="password" id="loginPassword" class="form-control" />
-        <label class="form-label" for="loginPassword">Password</label>
-      </div>
+    .modal-desc {
+      margin: 6px 0 30px 0;
+      color: #666;
+    }
 
-      <!-- 2 column grid layout -->
-      <div class="row mb-4">
-        <div class="col-md-6 d-flex justify-content-center">
-          <!-- Checkbox -->
-          <div class="form-check mb-3 mb-md-0">
-            <input class="form-check-input" type="checkbox" value="" id="loginCheck" checked />
-            <label class="form-check-label" for="loginCheck"> Remember me </label>
+    .modal-left {
+      padding: 60px 30px 20px;
+      background: #fff;
+      flex: 1.5;
+      transition: 0.5s;
+      transform: translateY(80px);
+      opacity: 0;
+    }
+
+    .modal-right {
+      flex: 2;
+      font-size: 0;
+      overflow: hidden;
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .modal-right img {
+      width: 100%;
+      height: 100%;
+      transform: scale(2);
+      object-fit: cover;
+      transition: 1.2s;
+    }
+
+    .modal-button {
+      color: #7a6358;
+      font-family: "Nunito", sans-serif;
+      font-size: 18px;
+      cursor: pointer;
+      border: 0;
+      padding: 12px 40px;
+      border-radius: 30px;
+      background: #fff;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.16);
+      transition: 0.3s;
+      font-weight: 600;
+    }
+
+    .modal-button:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-2px);
+    }
+
+    .input-block {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 10px 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .input-block input {
+      outline: 0;
+      border: 0;
+      padding: 4px 0 0;
+      font-size: 14px;
+      background: transparent;
+      width: calc(100% - 30px);
+    }
+
+    .input-block input::placeholder {
+      color: #ccc;
+      opacity: 1;
+    }
+
+    .input-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.7px;
+      color: #8c7569;
+      transition: 0.3s;
+    }
+
+    .input-block:focus-within {
+      border-color: #8c7569;
+      box-shadow: 0 0 0 2px rgba(140, 117, 105, 0.2);
+    }
+
+    .input-block:focus-within .input-label {
+      color: rgba(140, 117, 105, 0.8);
+    }
+
+    .input-button {
+      padding: 12px 16px;
+      border: 0;
+      color: #fff;
+      border-radius: 4px;
+      background: #8c7569;
+      font-family: "Nunito", sans-serif;
+      transition: 0.3s;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .input-button:hover {
+      background: #55311c;
+    }
+
+    .input-button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .modal-buttons a {
+      color: rgba(51, 51, 51, 0.6);
+      font-size: 14px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .modal-buttons a:hover {
+      color: #8c7569;
+      text-decoration: underline;
+    }
+
+    .sign-up {
+      margin: 20px 0 0;
+      font-size: 14px;
+      text-align: center;
+      color: #666;
+    }
+
+    .sign-up a {
+      color: #8c7569;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .sign-up a:hover {
+      text-decoration: underline;
+    }
+
+    .icon-button {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      color: #666;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .icon-button:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #333;
+    }
+
+    .modal.is-open {
+      height: 100%;
+      background: rgba(51, 51, 51, 0.85);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal.is-open .modal-button {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal.is-open .modal-container {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition: 0.6s;
+    }
+
+    .modal.is-open .modal-left {
+      transform: translateY(0);
+      opacity: 1;
+      transition-delay: 0.1s;
+    }
+
+    .modal.is-open .modal-right img {
+      transform: scale(1);
+    }
+
+    .form-login, .form-signup {
+      display: none;
+    }
+
+    .form-login.active, .form-signup.active {
+      display: block;
+    }
+
+    .error-message {
+      color: #e74c3c;
+      font-size: 13px;
+      margin-top: -15px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .password-strength {
+      height: 4px;
+      background: #eee;
+      margin-top: 8px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .password-strength-bar {
+      height: 100%;
+      width: 0;
+      background: #e74c3c;
+      transition: 0.3s;
+    }
+
+    .social-buttons {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      justify-content: center;
+    }
+
+    .social-button {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      padding: 10px 16px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    .social-button:hover {
+      background: #eee;
+      border-color: #ccc;
+    }
+
+    .social-button i {
+      font-size: 16px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #ddd;
+      margin: 0 10px;
+    }
+
+    /* Password toggle eye icon */
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 32px;
+      cursor: pointer;
+      color: #8c7569;
+      z-index: 2;
+    }
+
+    @media (max-width: 750px) {
+      .modal-container {
+        width: 90%;
+      }
+      .modal-right {
+        display: none;
+      }
+      .modal-left {
+        padding: 40px 20px 20px;
+      }
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Scroll-down prompt and container -->
+  <div class="scroll-down">SCROLL DOWN</div>
+  <div class="container"></div>
+
+  <!-- Modal UI -->
+  <div class="modal">
+    <div class="modal-container">
+      <div class="modal-left">
+        <!-- Login form -->
+        <div class="form-login active">
+          <h1 class="modal-title">Welcome to AutoPas24</h1>
+          <p class="modal-desc">Login to control your smart gate access.</p>
+          
+          <div class="input-block">
+            <label for="email" class="input-label">Email</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
           </div>
+          <div id="email-error" class="error-message">Please enter a valid email</div>
+          
+          <div class="input-block">
+            <label for="password" class="input-label">Password</label>
+            <input type="password" id="password" placeholder="Enter your password" required>
+            <i class="fas fa-eye toggle-password" data-target="password"></i>
+          </div>
+          <div id="password-error" class="error-message">Password must be at least 8 characters</div>
+          
+          <div class="modal-buttons">
+            <label class="remember-me">
+              <input type="checkbox" id="rememberMe"> Remember me
+            </label>
+            <a href="#" class="forgot-password">Forgot Password?</a>
+          </div>
+          
+          <button class="input-button" id="loginBtn">
+            <span id="loginText">Login</span>
+            <span id="loginSpinner" class="spinner" style="display:none;"></span>
+          </button>
+          
+          <div class="divider">OR</div>
+          
+          <div class="social-buttons">
+            <button class="social-button" id="googleLoginBtn">
+              <i class="fab fa-google"></i> Google
+            </button>
+            <button class="social-button" id="facebookLoginBtn">
+              <i class="fab fa-facebook-f"></i> Facebook
+            </button>
+          </div>
+          
+          <p class="sign-up">Don't have an account? <a onclick="switchToSignup()">Sign up now</a></p>
         </div>
 
-        <div class="col-md-6 d-flex justify-content-center">
-          <!-- Simple link -->
-          <a href="#!">Forgot password?</a>
+        <!-- Sign-up form -->
+        <div class="form-signup">
+          <h1 class="modal-title">Create Account</h1>
+          <p class="modal-desc">Join AutoPas24 and manage your gate from anywhere.</p>
+          
+          <div class="input-block">
+            <label for="signupEmail" class="input-label">Email</label>
+            <input type="email" id="signupEmail" placeholder="Enter your email" required>
+          </div>
+          <div id="signup-email-error" class="error-message">Please enter a valid email</div>
+          
+          <div class="input-block">
+            <label for="signupPassword" class="input-label">Password</label>
+            <input type="password" id="signupPassword" placeholder="Create a password" required>
+            <i class="fas fa-eye toggle-password" data-target="signupPassword"></i>
+            <div class="password-strength">
+              <div class="password-strength-bar" id="passwordStrengthBar"></div>
+            </div>
+          </div>
+          <div id="signup-password-error" class="error-message">Password must be at least 8 characters with uppercase, lowercase and number</div>
+          
+          <div class="input-block">
+            <label for="confirmPassword" class="input-label">Confirm Password</label>
+            <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+            <i class="fas fa-eye toggle-password" data-target="confirmPassword"></i>
+          </div>
+          <div id="confirm-password-error" class="error-message">Passwords do not match</div>
+          
+          <button class="input-button" id="signupBtn">
+            <span id="signupText">Sign Up</span>
+            <span id="signupSpinner" class="spinner" style="display:none;"></span>
+          </button>
+          
+          <div class="divider">OR</div>
+          
+          <div class="social-buttons">
+            <button class="social-button" id="googleSignupBtn">
+              <i class="fab fa-google"></i> Google
+            </button>
+            <button class="social-button" id="facebookSignupBtn">
+              <i class="fab fa-facebook-f"></i> Facebook
+            </button>
+          </div>
+          
+          <p class="sign-up">Already have an account? <a onclick="switchToLogin()">Login now</a></p>
         </div>
       </div>
 
-      <!-- Submit button -->
-      <button type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-primary btn-block mb-4">Sign in</button>
-
-      <!-- Register buttons -->
-      <div class="text-center">
-        <p>Not a member? <a href="#!">Register</a></p>
+      <div class="modal-right">
+        <img src="https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?auto=format&fit=crop&w=1000&q=80" alt="Smart gate system" />
       </div>
-    </form>
+      <button class="icon-button close-button" onclick="closeModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <button class="modal-button" onclick="openModal()">Click here to login</button>
   </div>
-  <div class="tab-pane fade" id="pills-register" role="tabpanel" aria-labelledby="tab-register">
-    <form>
-      <div class="text-center mb-3">
-        <p>Sign up with:</p>
-        <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-link btn-floating mx-1">
-          <i class="fab fa-facebook-f"></i>
-        </button>
 
-        <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-link btn-floating mx-1">
-          <i class="fab fa-google"></i>
-        </button>
-
-        <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-link btn-floating mx-1">
-          <i class="fab fa-twitter"></i>
-        </button>
-
-        <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-link btn-floating mx-1">
-          <i class="fab fa-github"></i>
-        </button>
-      </div>
-
-      <p class="text-center">or:</p>
-
-      <!-- Name input -->
-      <div data-mdb-input-init class="form-outline mb-4">
-        <input type="text" id="registerName" class="form-control" />
-        <label class="form-label" for="registerName">Name</label>
-      </div>
-
-      <!-- Username input -->
-      <div data-mdb-input-init class="form-outline mb-4">
-        <input type="text" id="registerUsername" class="form-control" />
-        <label class="form-label" for="registerUsername">Username</label>
-      </div>
-
-      <!-- Email input -->
-      <div data-mdb-input-init class="form-outline mb-4">
-        <input type="email" id="registerEmail" class="form-control" />
-        <label class="form-label" for="registerEmail">Email</label>
-      </div>
-
-      <!-- Password input -->
-      <div data-mdb-input-init class="form-outline mb-4">
-        <input type="password" id="registerPassword" class="form-control" />
-        <label class="form-label" for="registerPassword">Password</label>
-      </div>
-
-      <!-- Repeat Password input -->
-      <div data-mdb-input-init class="form-outline mb-4">
-        <input type="password" id="registerRepeatPassword" class="form-control" />
-        <label class="form-label" for="registerRepeatPassword">Repeat password</label>
-      </div>
-
-      <!-- Checkbox -->
-      <div class="form-check d-flex justify-content-center mb-4">
-        <input class="form-check-input me-2" type="checkbox" value="" id="registerCheck" checked
-          aria-describedby="registerCheckHelpText" />
-        <label class="form-check-label" for="registerCheck">
-          I have read and agree to the terms
-        </label>
-      </div>
-
-      <!-- Submit button -->
-      <button type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-primary btn-block mb-3">Sign in</button>
-    </form>
-  </div>
-</div>
-<!-- Pills content -->
+  <script>
+    // Configuration - Replace these with your actual values
+    const SUPABASE_URL = 'https://your-project.supabase.co';
+    const SUPABASE_ANON_KEY = 'your-anon-key';
+    
+    // Initialize Supabase
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // DOM Elements
+    const modal = document.querySelector('.modal');
+    const modalButton = document.querySelector('.modal-button');
+    const closeButton = document.querySelector('.close-button');
+    const formLogin = document.querySelector('.form-login');
+    const formSignup = document.querySelector('.form-signup');
+    
+    // Password toggle functionality
+    document.querySelectorAll('.toggle-password').forEach(icon => {
+      icon.addEventListener('click', () => {
+        const input = document.getElementById(icon.dataset.target);
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.remove('fa-eye');
+          icon.classList.add('fa-eye-slash');
+        } else {
+          input.type = 'password';
+          icon.classList.remove('fa-eye-slash');
+          icon.classList.add('fa-eye');
+        }
+      });
+    });
+    
+    // Password strength calculator
+    function calculatePasswordStrength(password) {
+      let strength = 0;
+      
+      if (password.length >= 8) strength += 1;
+      if (password.length >= 12) strength += 1;
+      if (/[A-Z]/.test(password)) strength += 1;
+      if (/[a-z]/.test(password)) strength += 1;
+      if (/[0-9]/.test(password)) strength += 1;
+      if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+      
+      return Math.min(strength, 5) / 5;
+    }
+    
+    // Update password strength meter
+    document.getElementById('signupPassword').addEventListener('input', function(e) {
+      const strength = calculatePasswordStrength(e.target.value);
+      const bar = document.getElementById('passwordStrengthBar');
+      
+      bar.style.width = `${strength * 100}%`;
+      
+      if (strength < 0.3) {
+        bar.style.backgroundColor = '#e74c3c';
+      } else if (strength < 0.6) {
+        bar.style.backgroundColor = '#f39c12';
+      } else {
+        bar.style.backgroundColor = '#2ecc71';
+      }
+    });
+    
+    // Form validation functions
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+    
+    function validatePassword(password) {
+      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      return re.test(password);
+    }
+    
+    // Error display functions
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.add('show');
+    }
+    
+    function hideError(elementId) {
+      document.getElementById(elementId).classList.remove('show');
+    }
+    
+    // Modal control functions
+    function openModal() {
+      modal.classList.add('is-open');
+    }
+    
+    function closeModal() {
+      modal.classList.remove('is-open');
+    }
+    
+    function switchToSignup() {
+      formLogin.classList.remove('active');
+      formSignup.classList.add('active');
+      document.querySelectorAll('.error-message').forEach(el => {
+        el.classList.remove('show');
+      });
+    }
+    
+    function switchToLogin() {
+      formSignup.classList.remove('active');
+      formLogin.classList.add('active');
+      document.querySelectorAll('.error-message').forEach(el => {
+        el.classList.remove('show');
+      });
+    }
+    
+    // Event listeners for modal
+    modalButton.addEventListener('click', openModal);
+    closeButton.addEventListener('click', closeModal);
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+    
+    // Login function
+    document.getElementById('loginBtn').addEventListener('click', async function() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const rememberMe = document.getElementById('rememberMe').checked;
+      
+      // Validate inputs
+      let isValid = true;
+      
+      if (!validateEmail(email)) {
+        showError('email-error', 'Please enter a valid email');
+        isValid = false;
+      } else {
+        hideError('email-error');
+      }
+      
+      if (password.length < 8) {
+        showError('password-error', 'Password must be at least 8 characters');
+        isValid = false;
+      } else {
+        hideError('password-error');
+      }
+      
+      if (!isValid) return;
+      
+      // Show loading state
+      const loginBtn = document.getElementById('loginBtn');
+      const loginText = document.getElementById('loginText');
+      const loginSpinner = document.getElementById('loginSpinner');
+      
+      loginBtn.disabled = true;
+      loginText.textContent = 'Logging in...';
+      loginSpinner.style.display = 'inline-block';
+      
+      try {
+        // Sign in with Supabase
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+        
+        if (error) throw error;
+        
+        alert('Login successful! Redirecting...');
+        // window.location.href = '/dashboard';
+        
+      } catch (error) {
+        console.error('Login error:', error);
+        showError('password-error', error.message || 'Login failed. Please try again.');
+      } finally {
+        // Reset button state
+        loginBtn.disabled = false;
+        loginText.textContent = 'Login';
+        loginSpinner.style.display = 'none';
+      }
+    });
+    
+    // Signup function - FIXED VERSION
+    document.getElementById('signupBtn').addEventListener('click', async function() {
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      
+      // Validate inputs
+      let isValid = true;
+      
+      if (!validateEmail(email)) {
+        showError('signup-email-error', 'Please enter a valid email');
+        isValid = false;
+      } else {
+        hideError('signup-email-error');
+      }
+      
+      if (!validatePassword(password)) {
+        showError('signup-password-error', 'Password must be at least 8 characters with uppercase, lowercase and number');
+        isValid = false;
+      } else {
+        hideError('signup-password-error');
+      }
+      
+      if (password !== confirmPassword) {
+        showError('confirm-password-error', 'Passwords do not match');
+        isValid = false;
+      } else {
+        hideError('confirm-password-error');
+      }
+      
+      if (!isValid) return;
+      
+      // Show loading state
+      const signupBtn = document.getElementById('signupBtn');
+      const signupText = document.getElementById('signupText');
+      const signupSpinner = document.getElementById('signupSpinner');
+      
+      signupBtn.disabled = true;
+      signupText.textContent = 'Creating account...';
+      signupSpinner.style.display = 'inline-block';
+      
+      try {
+        // Sign up with Supabase
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin
+          }
+        });
+        
+        if (error) throw error;
+        
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+          throw new Error('User already registered');
+        }
+        
+        alert('Account created! Please check your email to verify your account.');
+        switchToLogin();
+        
+      } catch (error) {
+        console.error('Signup error:', error);
+        const errorMsg = error.message.includes('already registered') 
+          ? 'This email is already registered. Please login instead.' 
+          : error.message || 'Signup failed. Please try again.';
+        showError('signup-email-error', errorMsg);
+      } finally {
+        // Reset button state
+        signupBtn.disabled = false;
+        signupText.textContent = 'Sign Up';
+        signupSpinner.style.display = 'none';
+      }
+    });
+    
+    // Social login functions
+    async function handleSocialLogin(provider) {
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithOAuth({
+          provider: provider,
+          options: {
+            redirectTo: window.location.origin
+          }
+        });
+        
+        if (error) throw error;
+        
+        alert(`Logged in with ${provider}! Redirecting...`);
+        // window.location.href = '/dashboard';
+        
+      } catch (error) {
+        console.error(`${provider} login error:`, error);
+        alert(`Failed to login with ${provider}: ${error.message}`);
+      }
+    }
+    
+    // Add event listeners for social buttons
+    document.getElementById('googleLoginBtn').addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('facebookLoginBtn').addEventListener('click', () => handleSocialLogin('facebook'));
+    document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('facebookSignupBtn').addEventListener('click', () => handleSocialLogin('facebook'));
+    
+    // Check for existing session on page load
+    async function checkAuthStatus() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      
+      if (session) {
+        console.log('User is logged in:', session.user);
+        // window.location.href = '/dashboard';
+      }
+    }
+    
+    // Initialize auth check
+    checkAuthStatus();
+    
+    // Listen for auth state changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      console.log('Auth state changed:', event, session);
+      
+      if (event === 'SIGNED_IN') {
+        console.log('User signed in:', session.user);
+      } else if (event === 'SIGNED_OUT') {
+        console.log('User signed out');
+      }
+    });
+  </script>
+</body>
+</html>
