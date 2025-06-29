@@ -144,6 +144,8 @@
       font-weight: 600;
       z-index: 140;
       position: relative;
+      opacity: 1;
+      pointer-events: auto;
     }
     .modal-button:hover {
       background: rgba(255, 255, 255, 0.9);
@@ -431,74 +433,6 @@
       display: none;
       margin-top: 10px;
     }
-    /* Reset Password Overlay (re-uses modal style, but overlays login/signup) */
-    .reset-overlay {
-      display: none;
-      position: fixed;
-      z-index: 9999;
-      left: 0; top: 0;
-      width: 100vw; height: 100vh;
-      background: rgba(246,190,68,0.15);
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-    .reset-modal {
-      background: #fff;
-      padding: 40px 30px;
-      border-radius: 15px;
-      box-shadow: 0 6px 32px rgba(140,117,105,0.10);
-      text-align: center;
-      position: relative;
-      max-width: 360px;
-      width: 90%;
-    }
-    .reset-modal .reset-title {
-      font-size: 26px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: #7a6358;
-    }
-    .reset-modal .reset-desc {
-      font-size: 15px;
-      color: #72615b;
-      margin-bottom: 28px;
-    }
-    .reset-modal .input-block {
-      margin-bottom: 18px;
-    }
-    .reset-modal .toggle-password {
-      top: 33px;
-      right: 10px;
-    }
-    .reset-modal .reset-btn {
-      width: 100%;
-      padding: 12px;
-      font-size: 17px;
-      font-family: "Nunito", sans-serif;
-      border: none;
-      border-radius: 30px;
-      background: #7a6358;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 24px rgba(90,60,30,0.09);
-      transition: background 0.2s;
-      margin-top: 7px;
-      margin-bottom: 3px;
-    }
-    .reset-modal .reset-btn:disabled {
-      background: #d6c6b9;
-      cursor: not-allowed;
-    }
-    .reset-modal .error-message, .reset-modal .success-message {
-      margin-bottom: 10px;
-      margin-top: 0;
-      min-height: 18px;
-    }
-    @media (max-width: 480px) {
-      .reset-modal { padding: 22px 5vw; }
-    }
   </style>
 </head>
 <body>
@@ -506,7 +440,7 @@
   <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
   <!-- Main Modal -->
-  <div class="modal">
+  <div class="modal" id="mainModal">
     <div class="modal-container">
       <div class="modal-left">
         <div class="form-login active">
@@ -534,7 +468,7 @@
             <span id="loginSpinner" class="spinner" style="display:none;"></span>
           </button>
           <div class="divider">OR</div>
-          <p class="sign-up">Don't have an account? <a onclick="switchToSignup()">Sign up now</a></p>
+          <p class="sign-up">Don't have an account? <a href="#" id="toSignup">Sign up now</a></p>
         </div>
         <div class="form-signup">
           <h1 class="modal-title">Create Account</h1>
@@ -572,17 +506,17 @@
               <i class="fab fa-github"></i> GitHub
             </button>
           </div>
-          <p class="sign-up">Already have an account? <a onclick="switchToLogin()">Login now</a></p>
+          <p class="sign-up">Already have an account? <a href="#" id="toLogin">Login now</a></p>
         </div>
       </div>
       <div class="modal-right">
         <img src="https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?auto=format&fit=crop&w=1000&q=80" alt="Smart gate system" />
       </div>
-      <button class="icon-button close-button" type="button" onclick="closeModal()">
+      <button class="icon-button close-button" type="button" id="closeModalBtn">
         <i class="fas fa-times"></i>
       </button>
     </div>
-    <button class="modal-button" type="button" onclick="openModal()">Click here to login</button>
+    <button class="modal-button" type="button" id="openModalBtn">Click here to login</button>
   </div>
   <!-- Forgot Password Modal -->
   <div class="forgot-password-modal" id="forgotPasswordModal">
@@ -602,33 +536,6 @@
       </button>
     </div>
   </div>
-  <!-- Reset Password Overlay (shows if #reset-password is in hash) -->
-  <div class="reset-overlay" id="resetOverlay">
-    <div class="reset-modal">
-      <div class="reset-title">Reset Password</div>
-      <div class="reset-desc">
-        Set a new password for your AutoPas24 account.
-      </div>
-      <form id="resetForm" autocomplete="off">
-        <div class="input-block">
-          <label for="newPassword">New Password</label>
-          <input type="password" id="newPassword" placeholder="Enter new password" required autocomplete="new-password">
-          <i class="fas fa-eye toggle-password" data-target="newPassword"></i>
-        </div>
-        <div class="input-block">
-          <label for="confirmPasswordReset">Confirm New Password</label>
-          <input type="password" id="confirmPasswordReset" placeholder="Confirm new password" required autocomplete="new-password">
-          <i class="fas fa-eye toggle-password" data-target="confirmPasswordReset"></i>
-        </div>
-        <div id="reset-error" class="error-message"></div>
-        <div id="reset-success" class="success-message" style="display:none;"></div>
-        <button class="reset-btn" id="resetBtn" type="submit">
-          <span id="resetBtnText">Set New Password</span>
-          <span id="resetSpinner" class="spinner" style="display:none;"></span>
-        </button>
-      </form>
-    </div>
-  </div>
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -637,18 +544,23 @@
     const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
     const supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
-    // DOM Elements
-    const modal = document.querySelector('.modal');
-    const modalButton = document.querySelector('.modal-button');
-    const closeButton = document.querySelector('.close-button');
-    const formLogin = document.querySelector('.form-login');
-    const formSignup = document.querySelector('.form-signup');
-    const forgotPasswordModal = document.getElementById('forgotPasswordModal');
-    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
-    const forgotPasswordClose = document.getElementById('forgotPasswordClose');
-    const sendResetLinkBtn = document.getElementById('sendResetLinkBtn');
-
-    // Password toggle for all forms
+    // Utility
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+    function validatePassword(password) {
+      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      return re.test(password);
+    }
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.add('show');
+    }
+    function hideError(elementId) {
+      document.getElementById(elementId).classList.remove('show');
+    }
     function setupPasswordToggles() {
       document.querySelectorAll('.toggle-password').forEach(icon => {
         icon.onclick = function() {
@@ -667,46 +579,19 @@
     }
     setupPasswordToggles();
 
-    // Password strength
-    function calculatePasswordStrength(password) {
-      let strength = 0;
-      if (password.length >= 8) strength += 1;
-      if (password.length >= 12) strength += 1;
-      if (/[A-Z]/.test(password)) strength += 1;
-      if (/[a-z]/.test(password)) strength += 1;
-      if (/[0-9]/.test(password)) strength += 1;
-      if (/[^A-Za-z0-9]/.test(password)) strength += 1;
-      return Math.min(strength, 5) / 5;
-    }
-    document.getElementById('signupPassword').addEventListener('input', function(e) {
-      const strength = calculatePasswordStrength(e.target.value);
-      const bar = document.getElementById('passwordStrengthBar');
-      bar.style.width = `${strength * 100}%`;
-      if (strength < 0.3) bar.style.backgroundColor = '#e74c3c';
-      else if (strength < 0.6) bar.style.backgroundColor = '#f39c12';
-      else bar.style.backgroundColor = '#2ecc71';
-    });
-
-    function validateEmail(email) {
-      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return re.test(email);
-    }
-    function validatePassword(password) {
-      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-      return re.test(password);
-    }
-    function showError(elementId, message) {
-      const element = document.getElementById(elementId);
-      element.textContent = message;
-      element.classList.add('show');
-    }
-    function hideError(elementId) {
-      document.getElementById(elementId).classList.remove('show');
-    }
-
-    // Modal control functions
+    // Modal logic
+    const modal = document.getElementById('mainModal');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const formLogin = document.querySelector('.form-login');
+    const formSignup = document.querySelector('.form-signup');
+    const toSignup = document.getElementById('toSignup');
+    const toLogin = document.getElementById('toLogin');
     function openModal() {
       modal.classList.add('is-open');
+      setTimeout(() => {
+        document.getElementById('email').focus();
+      }, 100);
     }
     function closeModal() {
       modal.classList.remove('is-open');
@@ -721,37 +606,50 @@
       formLogin.classList.add('active');
       document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
     }
-
-    // Forgot password modal
-    function openForgotPasswordModal() {
-      forgotPasswordModal.style.display = 'flex';
-      document.getElementById('forgotEmail').value = document.getElementById('email').value || '';
-    }
-    function closeForgotPasswordModal() {
-      forgotPasswordModal.style.display = 'none';
-      document.getElementById('forgot-email-error').classList.remove('show');
-      document.getElementById('forgot-success-message').style.display = 'none';
-    }
-    modalButton.addEventListener('click', openModal);
-    closeButton.addEventListener('click', closeModal);
-    forgotPasswordLink.addEventListener('click', function(e) {
-      e.preventDefault();
-      openForgotPasswordModal();
-    });
-    forgotPasswordClose.addEventListener('click', closeForgotPasswordModal);
+    openModalBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    toSignup.addEventListener('click', function(e){ e.preventDefault(); switchToSignup(); });
+    toLogin.addEventListener('click', function(e){ e.preventDefault(); switchToLogin(); });
     modal.addEventListener('click', function(e) {
       if (e.target === modal) closeModal();
     });
-    forgotPasswordModal.addEventListener('click', function(e) {
-      if (e.target === forgotPasswordModal) closeForgotPasswordModal();
+
+    // Password strength
+    document.getElementById('signupPassword').addEventListener('input', function(e) {
+      let strength = 0;
+      const pwd = e.target.value;
+      if (pwd.length >= 8) strength += 1;
+      if (pwd.length >= 12) strength += 1;
+      if (/[A-Z]/.test(pwd)) strength += 1;
+      if (/[a-z]/.test(pwd)) strength += 1;
+      if (/[0-9]/.test(pwd)) strength += 1;
+      if (/[^A-Za-z0-9]/.test(pwd)) strength += 1;
+      strength = Math.min(strength, 5) / 5;
+      const bar = document.getElementById('passwordStrengthBar');
+      bar.style.width = `${strength * 100}%`;
+      if (strength < 0.3) bar.style.backgroundColor = '#e74c3c';
+      else if (strength < 0.6) bar.style.backgroundColor = '#f39c12';
+      else bar.style.backgroundColor = '#2ecc71';
     });
 
-    // Redirect to main page after login
+    // Auth logic
     function redirectToMain() {
       window.location.href = 'main.html';
     }
+    async function checkAuthStatus() {
+      try {
+        const storedSession = localStorage.getItem('supabase_session') || sessionStorage.getItem('supabase_session');
+        if (storedSession) {
+          const { data, error } = await supabase.auth.setSession(JSON.parse(storedSession));
+          if (!error && data.session) redirectToMain();
+        }
+      } catch (error) {
+        localStorage.removeItem('supabase_session');
+        sessionStorage.removeItem('supabase_session');
+      }
+    }
+    checkAuthStatus();
 
-    // Login with Supabase
     document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
@@ -765,7 +663,6 @@
         isValid = false;
       } else hideError('password-error');
       if (!isValid) return;
-      // Show loading state
       const loginBtn = document.getElementById('loginBtn');
       const loginText = document.getElementById('loginText');
       const loginSpinner = document.getElementById('loginSpinner');
@@ -778,7 +675,6 @@
           password: password
         });
         if (error) throw error;
-        // Store user session
         if (document.getElementById('rememberMe').checked) {
           localStorage.setItem('supabase_session', JSON.stringify(data.session));
         } else {
@@ -794,7 +690,6 @@
       }
     });
 
-    // Signup with Supabase
     document.getElementById('signupBtn').addEventListener('click', async function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
@@ -813,7 +708,6 @@
         isValid = false;
       } else hideError('confirm-password-error');
       if (!isValid) return;
-      // Show loading state
       const signupBtn = document.getElementById('signupBtn');
       const signupText = document.getElementById('signupText');
       const signupSpinner = document.getElementById('signupSpinner');
@@ -831,12 +725,10 @@
           }
         });
         if (error) throw error;
-        // Check if email confirmation is required
         if (data.user?.identities?.length === 0) {
           alert('Confirmation email sent! Please check your inbox.');
           switchToLogin();
         } else {
-          // Auto-login after signup
           const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
             email: email,
             password: password
@@ -854,42 +746,7 @@
       }
     });
 
-    // Forgot password function
-    sendResetLinkBtn.addEventListener('click', async function() {
-      const email = document.getElementById('forgotEmail').value.trim();
-      if (!validateEmail(email)) {
-        showError('forgot-email-error', 'Please enter a valid email');
-        return;
-      }
-      // Show loading state
-      const resetLinkText = document.getElementById('resetLinkText');
-      const resetLinkSpinner = document.getElementById('resetLinkSpinner');
-      sendResetLinkBtn.disabled = true;
-      resetLinkText.textContent = 'Sending...';
-      resetLinkSpinner.style.display = 'inline-block';
-      try {
-        const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + window.location.pathname + '#reset-password'
-        });
-        if (error) throw error;
-        // Show success message
-        document.getElementById('forgot-email-error').classList.remove('show');
-        document.getElementById('forgot-success-message').textContent = 'Password reset link sent! Check your email.';
-        document.getElementById('forgot-success-message').style.display = 'block';
-        setTimeout(() => {
-          resetLinkText.textContent = 'Send Reset Link';
-          resetLinkSpinner.style.display = 'none';
-          sendResetLinkBtn.disabled = false;
-        }, 2000);
-      } catch (error) {
-        showError('forgot-email-error', error.message || 'Failed to send reset email');
-        resetLinkText.textContent = 'Send Reset Link';
-        resetLinkSpinner.style.display = 'none';
-        sendResetLinkBtn.disabled = false;
-      }
-    });
-
-    // Social login with Supabase
+    // Social login
     async function handleSocialLogin(provider) {
       try {
         const { data, error } = await supabase.auth.signInWithOAuth({
@@ -906,111 +763,177 @@
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
     document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
 
-    // Check auth status on page load
-    async function checkAuthStatus() {
-      try {
-        const storedSession = localStorage.getItem('supabase_session') || sessionStorage.getItem('supabase_session');
-        if (storedSession) {
-          const { data, error } = await supabase.auth.setSession(JSON.parse(storedSession));
-          if (!error && data.session) redirectToMain();
-        }
-      } catch (error) {
-        localStorage.removeItem('supabase_session');
-        sessionStorage.removeItem('supabase_session');
-      }
-    }
-    checkAuthStatus();
-
-    // ==== RESET PASSWORD OVERLAY LOGIC ====
-    // Show overlay if hash is #reset-password (e.g. after clicking reset link)
-    const resetOverlay = document.getElementById('resetOverlay');
-    function showResetOverlay() {
-      resetOverlay.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-    }
-    function hideResetOverlay() {
-      resetOverlay.style.display = 'none';
-      document.body.style.overflow = '';
-      // Remove hash from URL
-      if (window.location.hash === '#reset-password') {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
-    }
-    // Setup password toggles for reset form
-    function setupResetPasswordToggles() {
-      resetOverlay.querySelectorAll('.toggle-password').forEach(icon => {
-        icon.onclick = function() {
-          const input = document.getElementById(icon.dataset.target);
-          if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
-          } else {
-            input.type = 'password';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
-          }
-        };
-      });
-    }
-    // On hash change, show/hide overlay accordingly
-    function checkResetOverlay() {
-      if (window.location.hash === '#reset-password') {
-        showResetOverlay();
-        // Recovery flow: ensure session is restored from Supabase magic link
-        supabase.auth.getSession();
-        setupResetPasswordToggles();
-      } else {
-        hideResetOverlay();
-      }
-    }
-    window.addEventListener('hashchange', checkResetOverlay);
-    window.addEventListener('DOMContentLoaded', checkResetOverlay);
-
-    // Reset password form handler (Supabase magic link recovery)
-    document.getElementById('resetForm').addEventListener('submit', async function(e) {
+    // Forgot password modal
+    const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    const forgotPasswordClose = document.getElementById('forgotPasswordClose');
+    const sendResetLinkBtn = document.getElementById('sendResetLinkBtn');
+    forgotPasswordLink.addEventListener('click', function(e) {
       e.preventDefault();
-      document.getElementById('reset-error').classList.remove('show');
-      document.getElementById('reset-success').style.display = 'none';
-      const password = document.getElementById('newPassword').value;
-      const confirm = document.getElementById('confirmPasswordReset').value;
-      if (password !== confirm) {
-        document.getElementById('reset-error').textContent = 'Passwords do not match';
-        document.getElementById('reset-error').classList.add('show');
+      forgotPasswordModal.style.display = 'flex';
+      document.getElementById('forgotEmail').value = document.getElementById('email').value || '';
+    });
+    forgotPasswordClose.addEventListener('click', function(){ forgotPasswordModal.style.display = 'none'; });
+    forgotPasswordModal.addEventListener('click', function(e) {
+      if (e.target === forgotPasswordModal) forgotPasswordModal.style.display = 'none';
+    });
+    sendResetLinkBtn.addEventListener('click', async function() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      if (!validateEmail(email)) {
+        showError('forgot-email-error', 'Please enter a valid email');
         return;
       }
-      if (!validatePassword(password)) {
-        document.getElementById('reset-error').textContent = 'Password must be at least 8 characters, include uppercase, lowercase and a number.';
-        document.getElementById('reset-error').classList.add('show');
-        return;
-      }
-      // UI loading state
-      const btn = document.getElementById('resetBtn');
-      const btnText = document.getElementById('resetBtnText');
-      const spinner = document.getElementById('resetSpinner');
-      btn.disabled = true;
-      btnText.textContent = 'Setting...';
-      spinner.style.display = 'inline-block';
+      const resetLinkText = document.getElementById('resetLinkText');
+      const resetLinkSpinner = document.getElementById('resetLinkSpinner');
+      sendResetLinkBtn.disabled = true;
+      resetLinkText.textContent = 'Sending...';
+      resetLinkSpinner.style.display = 'inline-block';
       try {
-        // Supabase will call this page with an access_token in the URL fragment
-        // The browser session should be recovered; just call updateUser
-        const { data, error } = await supabase.auth.updateUser({ password });
+        const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname + '#reset-password'
+        });
         if (error) throw error;
-        document.getElementById('reset-success').textContent = 'Password updated! Redirecting to login...';
-        document.getElementById('reset-success').style.display = 'block';
+        document.getElementById('forgot-email-error').classList.remove('show');
+        document.getElementById('forgot-success-message').textContent = 'Password reset link sent! Check your email.';
+        document.getElementById('forgot-success-message').style.display = 'block';
         setTimeout(() => {
-          hideResetOverlay();
-          switchToLogin();
-        }, 2200);
-      } catch (err) {
-        document.getElementById('reset-error').textContent = err.message || 'Failed to reset password.';
-        document.getElementById('reset-error').classList.add('show');
-      } finally {
-        btn.disabled = false;
-        btnText.textContent = 'Set New Password';
-        spinner.style.display = 'none';
+          resetLinkText.textContent = 'Send Reset Link';
+          resetLinkSpinner.style.display = 'none';
+          sendResetLinkBtn.disabled = false;
+        }, 2000);
+      } catch (error) {
+        showError('forgot-email-error', error.message || 'Failed to send reset email');
+        resetLinkText.textContent = 'Send Reset Link';
+        resetLinkSpinner.style.display = 'none';
+        sendResetLinkBtn.disabled = false;
       }
     });
+
+    // Password reset overlay (hash-based)
+    function setupResetOverlay() {
+      const overlay = document.createElement('div');
+      overlay.style.display = 'none';
+      overlay.style.position = 'fixed';
+      overlay.style.top = 0;
+      overlay.style.left = 0;
+      overlay.style.width = '100vw';
+      overlay.style.height = '100vh';
+      overlay.style.background = 'rgba(246,190,68,0.13)';
+      overlay.style.zIndex = '9999';
+      overlay.style.alignItems = 'center';
+      overlay.style.justifyContent = 'center';
+      overlay.innerHTML = `
+        <div class="forgot-password-container" style="max-width:390px;">
+          <h2 class="forgot-password-title">Reset Password</h2>
+          <p class="forgot-password-desc">Set a new password for your AutoPas24 account.</p>
+          <form id="resetForm" autocomplete="off">
+            <div class="input-block">
+              <label for="newPassword">New Password</label>
+              <input type="password" id="newPassword" placeholder="Enter new password" required autocomplete="new-password">
+              <i class="fas fa-eye toggle-password" data-target="newPassword"></i>
+            </div>
+            <div class="input-block">
+              <label for="confirmPasswordReset">Confirm New Password</label>
+              <input type="password" id="confirmPasswordReset" placeholder="Confirm new password" required autocomplete="new-password">
+              <i class="fas fa-eye toggle-password" data-target="confirmPasswordReset"></i>
+            </div>
+            <div id="reset-error" class="error-message"></div>
+            <div id="reset-success" class="success-message" style="display:none;"></div>
+            <button class="input-button" id="resetBtn" type="submit" style="margin-top:10px;">
+              <span id="resetBtnText">Set New Password</span>
+              <span id="resetSpinner" class="spinner" style="display:none;"></span>
+            </button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      function showOverlay() { overlay.style.display = 'flex'; }
+      function hideOverlay() { overlay.style.display = 'none'; }
+
+      // Password toggle for reset form
+      function setupResetToggles() {
+        overlay.querySelectorAll('.toggle-password').forEach(icon => {
+          icon.onclick = function() {
+            const input = document.getElementById(icon.dataset.target);
+            if (input.type === 'password') {
+              input.type = 'text';
+              icon.classList.remove('fa-eye');
+              icon.classList.add('fa-eye-slash');
+            } else {
+              input.type = 'password';
+              icon.classList.remove('fa-eye-slash');
+              icon.classList.add('fa-eye');
+            }
+          };
+        });
+      }
+
+      // Handle overlay closing on outside click (optional)
+      overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) hideOverlay();
+      });
+
+      // Reset password submission
+      overlay.querySelector('#resetForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        document.getElementById('reset-error').classList.remove('show');
+        document.getElementById('reset-success').style.display = 'none';
+
+        const password = document.getElementById('newPassword').value;
+        const confirm = document.getElementById('confirmPasswordReset').value;
+        if (password !== confirm) {
+          document.getElementById('reset-error').textContent = 'Passwords do not match';
+          document.getElementById('reset-error').classList.add('show');
+          return;
+        }
+        if (!validatePassword(password)) {
+          document.getElementById('reset-error').textContent = 'Password must be at least 8 characters, include uppercase, lowercase and a number.';
+          document.getElementById('reset-error').classList.add('show');
+          return;
+        }
+        const btn = document.getElementById('resetBtn');
+        const btnText = document.getElementById('resetBtnText');
+        const spinner = document.getElementById('resetSpinner');
+        btn.disabled = true;
+        btnText.textContent = 'Setting...';
+        spinner.style.display = 'inline-block';
+        try {
+          await supabase.auth.getSession();
+          const { data, error } = await supabase.auth.updateUser({ password });
+          if (error) throw error;
+          document.getElementById('reset-success').textContent = 'Password updated! Redirecting to login...';
+          document.getElementById('reset-success').style.display = 'block';
+          setTimeout(() => {
+            hideOverlay();
+            switchToLogin();
+            window.location.hash = '';
+          }, 2000);
+        } catch (err) {
+          document.getElementById('reset-error').textContent = err.message || 'Failed to reset password.';
+          document.getElementById('reset-error').classList.add('show');
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = 'Set New Password';
+          spinner.style.display = 'none';
+        }
+      });
+
+      window.addEventListener('hashchange', function() {
+        if (window.location.hash === '#reset-password') {
+          showOverlay();
+          setupResetToggles();
+        } else {
+          hideOverlay();
+        }
+      });
+      // Initial check
+      if (window.location.hash === '#reset-password') {
+        showOverlay();
+        setupResetToggles();
+      }
+    }
+    setupResetOverlay();
   </script>
 </body>
 </html>
