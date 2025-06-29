@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>AutoPas24 - Login & Reset Password</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     body {
       margin: 0;
       font-family: "Nunito", sans-serif;
-      color: rgba(0, 0, 0, 0.7);
       background: linear-gradient(120deg, #f6be44 0%, #fff5e1 100%);
       min-height: 100vh;
       overflow-x: hidden;
+      color: rgba(0,0,0,0.7);
     }
     .container {
       height: 200vh;
@@ -536,15 +536,32 @@
       </button>
     </div>
   </div>
-  <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Supabase config
-    const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
-    const supabase = window.supabase = window.supabase || supabase.createClient(supabaseUrl, supabaseKey);
+    // Config & Initialization
+    const supabaseUrl = "https://eyrqbzqtllcoinskdafl.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0";
+    const supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
-    // Setup password toggles for all dynamic content
+    // Utility
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+    function validatePassword(password) {
+      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      return re.test(password);
+    }
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.add('show');
+    }
+    function hideError(elementId) {
+      document.getElementById(elementId).classList.remove('show');
+    }
+
+    // Password toggle (for all forms)
     function setupPasswordToggles() {
       document.querySelectorAll('.toggle-password').forEach(icon => {
         icon.onclick = function() {
@@ -558,10 +575,46 @@
             icon.classList.remove('fa-eye-slash');
             icon.classList.add('fa-eye');
           }
-        };
+        }
       });
     }
     document.addEventListener('DOMContentLoaded', setupPasswordToggles);
+
+    // Password strength
+    document.getElementById('signupPassword').addEventListener('input', function(e) {
+      let strength = 0;
+      const pwd = e.target.value;
+      if (pwd.length >= 8) strength += 1;
+      if (pwd.length >= 12) strength += 1;
+      if (/[A-Z]/.test(pwd)) strength += 1;
+      if (/[a-z]/.test(pwd)) strength += 1;
+      if (/[0-9]/.test(pwd)) strength += 1;
+      if (/[^A-Za-z0-9]/.test(pwd)) strength += 1;
+      strength = Math.min(strength, 5) / 5;
+      const bar = document.getElementById('passwordStrengthBar');
+      bar.style.width = `${strength * 100}%`;
+      if (strength < 0.3) bar.style.backgroundColor = '#e74c3c';
+      else if (strength < 0.6) bar.style.backgroundColor = '#f39c12';
+      else bar.style.backgroundColor = '#2ecc71';
+    });
+
+    // Auth logic
+    function redirectToMain() {
+      window.location.href = 'main.html';
+    }
+    async function checkAuthStatus() {
+      try {
+        const storedSession = localStorage.getItem('supabase_session') || sessionStorage.getItem('supabase_session');
+        if (storedSession) {
+          const { data, error } = await supabase.auth.setSession(JSON.parse(storedSession));
+          if (!error && data.session) redirectToMain();
+        }
+      } catch (error) {
+        localStorage.removeItem('supabase_session');
+        sessionStorage.removeItem('supabase_session');
+      }
+    }
+    checkAuthStatus();
 
     // Modal logic
     const modal = document.getElementById('mainModal');
@@ -588,7 +641,6 @@
         modalContainer.style.pointerEvents = 'none';
       }, 300);
     }
-
     function switchToSignup() {
       formLogin.classList.remove('active');
       formSignup.classList.add('active');
@@ -609,60 +661,7 @@
       if (e.target === modal) closeModal();
     });
 
-    // Password strength
-    document.getElementById('signupPassword').addEventListener('input', function(e) {
-      let strength = 0;
-      const pwd = e.target.value;
-      if (pwd.length >= 8) strength += 1;
-      if (pwd.length >= 12) strength += 1;
-      if (/[A-Z]/.test(pwd)) strength += 1;
-      if (/[a-z]/.test(pwd)) strength += 1;
-      if (/[0-9]/.test(pwd)) strength += 1;
-      if (/[^A-Za-z0-9]/.test(pwd)) strength += 1;
-      strength = Math.min(strength, 5) / 5;
-      const bar = document.getElementById('passwordStrengthBar');
-      bar.style.width = `${strength * 100}%`;
-      if (strength < 0.3) bar.style.backgroundColor = '#e74c3c';
-      else if (strength < 0.6) bar.style.backgroundColor = '#f39c12';
-      else bar.style.backgroundColor = '#2ecc71';
-    });
-
-    // Utility functions
-    function validateEmail(email) {
-      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return re.test(email);
-    }
-    function validatePassword(password) {
-      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-      return re.test(password);
-    }
-    function showError(elementId, message) {
-      const element = document.getElementById(elementId);
-      element.textContent = message;
-      element.classList.add('show');
-    }
-    function hideError(elementId) {
-      document.getElementById(elementId).classList.remove('show');
-    }
-
-    // Auth logic
-    function redirectToMain() {
-      window.location.href = 'main.html';
-    }
-    async function checkAuthStatus() {
-      try {
-        const storedSession = localStorage.getItem('supabase_session') || sessionStorage.getItem('supabase_session');
-        if (storedSession) {
-          const { data, error } = await supabase.auth.setSession(JSON.parse(storedSession));
-          if (!error && data.session) redirectToMain();
-        }
-      } catch (error) {
-        localStorage.removeItem('supabase_session');
-        sessionStorage.removeItem('supabase_session');
-      }
-    }
-    checkAuthStatus();
-
+    // Login
     document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
@@ -703,6 +702,7 @@
       }
     });
 
+    // Signup
     document.getElementById('signupBtn').addEventListener('click', async function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
@@ -760,21 +760,32 @@
     });
 
     // Social login
-    async function handleSocialLogin(provider) {
+    document.getElementById('googleSignupBtn').addEventListener('click', async function() {
       try {
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: provider,
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
           options: {
             redirectTo: window.location.origin + '/main.html'
           }
         });
-        if (error) throw error;
+        if (error) alert(error.message);
       } catch (error) {
-        alert(`Failed to login with ${provider}: ${error.message}`);
+        alert('Failed to login with Google');
       }
-    }
-    document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
+    });
+    document.getElementById('githubSignupBtn').addEventListener('click', async function() {
+      try {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'github',
+          options: {
+            redirectTo: window.location.origin + '/main.html'
+          }
+        });
+        if (error) alert(error.message);
+      } catch (error) {
+        alert('Failed to login with GitHub');
+      }
+    });
 
     // Forgot password modal
     const forgotPasswordModal = document.getElementById('forgotPasswordModal');
@@ -802,7 +813,7 @@
       resetLinkText.textContent = 'Sending...';
       resetLinkSpinner.style.display = 'inline-block';
       try {
-        const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: window.location.origin + window.location.pathname + '#reset-password'
         });
         if (error) throw error;
@@ -864,7 +875,6 @@
       function showOverlay() { overlay.style.display = 'flex'; }
       function hideOverlay() { overlay.style.display = 'none'; }
 
-      // Password toggle for reset form
       function setupResetToggles() {
         overlay.querySelectorAll('.toggle-password').forEach(icon => {
           icon.onclick = function() {
@@ -878,7 +888,7 @@
               icon.classList.remove('fa-eye-slash');
               icon.classList.add('fa-eye');
             }
-          };
+          }
         });
       }
 
@@ -911,7 +921,7 @@
         spinner.style.display = 'inline-block';
         try {
           await supabase.auth.getSession();
-          const { data, error } = await supabase.auth.updateUser({ password });
+          const { error } = await supabase.auth.updateUser({ password });
           if (error) throw error;
           document.getElementById('reset-success').textContent = 'Password updated! Redirecting to login...';
           document.getElementById('reset-success').style.display = 'block';
