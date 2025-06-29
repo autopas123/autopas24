@@ -776,6 +776,72 @@
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
     document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
 
+
+
+
+
+      // Improved Social login function
+async function handleSocialLogin(provider) {
+  try {
+    // Show loading state
+    const btn = document.getElementById(`${provider}SignupBtn`);
+    const originalText = btn.innerHTML;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Connecting...`;
+    btn.disabled = true;
+
+    const options = {
+      provider: provider,
+      options: {
+        redirectTo: window.location.origin + '/main.html'
+      }
+    };
+
+    // Add provider-specific options
+    if (provider === 'google') {
+      options.options.queryParams = {
+        access_type: 'offline',
+        prompt: 'consent'
+      };
+    } else if (provider === 'github') {
+      options.options.scopes = 'read:user';
+    }
+
+    const { data, error } = await supabase.auth.signInWithOAuth(options);
+    
+    if (error) throw error;
+
+  } catch (error) {
+    console.error(`Social login error:`, error);
+    alert(`Failed to login with ${provider}: ${error.message}`);
+  } finally {
+    // Reset button state if still on page
+    const btn = document.getElementById(`${provider}SignupBtn`);
+    if (btn) {
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    }
+  }
+}
+document.getElementById('googleSignupBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  handleSocialLogin('google');
+});
+
+document.getElementById('githubSignupBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  handleSocialLogin('github');
+});
+
+
+
+
+
+
+
+
+
+    
+
     // Forgot password modal
     const forgotPasswordModal = document.getElementById('forgotPasswordModal');
     const forgotPasswordLink = document.getElementById('forgotPasswordLink');
