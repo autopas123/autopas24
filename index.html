@@ -759,28 +759,7 @@
       }
     });
 
-    // Social login
-    async function handleSocialLogin(provider) {
-      try {
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: provider,
-          options: {
-            redirectTo: window.location.origin + '/main.html'
-          }
-        });
-        if (error) throw error;
-      } catch (error) {
-        alert(`Failed to login with ${provider}: ${error.message}`);
-      }
-    }
-    document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
-
-
-
-
-
-      // Improved Social login function
+   // Social login - merged and optimized version
 async function handleSocialLogin(provider) {
   try {
     // Show loading state
@@ -822,6 +801,8 @@ async function handleSocialLogin(provider) {
     }
   }
 }
+
+// Set up social login buttons
 document.getElementById('googleSignupBtn').addEventListener('click', (e) => {
   e.preventDefault();
   handleSocialLogin('google');
@@ -832,15 +813,6 @@ document.getElementById('githubSignupBtn').addEventListener('click', (e) => {
   handleSocialLogin('github');
 });
 
-
-
-
-
-
-
-
-
-    
 
     // Forgot password modal
     const forgotPasswordModal = document.getElementById('forgotPasswordModal');
