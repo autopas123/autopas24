@@ -542,25 +542,9 @@
     // Supabase config
     const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
     const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
-    const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+    const supabase = window.supabase = window.supabase || supabase.createClient(supabaseUrl, supabaseKey);
 
-    // Utility functions
-    function validateEmail(email) {
-      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return re.test(email);
-    }
-    function validatePassword(password) {
-      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-      return re.test(password);
-    }
-    function showError(elementId, message) {
-      const element = document.getElementById(elementId);
-      element.textContent = message;
-      element.classList.add('show');
-    }
-    function hideError(elementId) {
-      document.getElementById(elementId).classList.remove('show');
-    }
+    // Setup password toggles for all dynamic content
     function setupPasswordToggles() {
       document.querySelectorAll('.toggle-password').forEach(icon => {
         icon.onclick = function() {
@@ -604,15 +588,18 @@
         modalContainer.style.pointerEvents = 'none';
       }, 300);
     }
+
     function switchToSignup() {
       formLogin.classList.remove('active');
       formSignup.classList.add('active');
       document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+      setupPasswordToggles();
     }
     function switchToLogin() {
       formSignup.classList.remove('active');
       formLogin.classList.add('active');
       document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+      setupPasswordToggles();
     }
     openModalBtn.addEventListener('click', openModal);
     closeModalBtn.addEventListener('click', closeModal);
@@ -639,6 +626,24 @@
       else if (strength < 0.6) bar.style.backgroundColor = '#f39c12';
       else bar.style.backgroundColor = '#2ecc71';
     });
+
+    // Utility functions
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+    function validatePassword(password) {
+      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      return re.test(password);
+    }
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.add('show');
+    }
+    function hideError(elementId) {
+      document.getElementById(elementId).classList.remove('show');
+    }
 
     // Auth logic
     function redirectToMain() {
