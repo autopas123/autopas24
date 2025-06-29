@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>AutoPas24 </title>
+  <title>AutoPas24</title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
@@ -468,6 +468,14 @@
             <span id="loginSpinner" class="spinner" style="display:none;"></span>
           </button>
           <div class="divider">OR</div>
+          <div class="social-buttons">
+            <button class="social-button" id="googleLoginBtn" type="button">
+              <i class="fab fa-google"></i> Google
+            </button>
+            <button class="social-button" id="githubLoginBtn" type="button">
+              <i class="fab fa-github"></i> GitHub
+            </button>
+          </div>
           <p class="sign-up">Don't have an account? <a href="#" id="toSignup">Sign up now</a></p>
         </div>
         <div class="form-signup">
@@ -542,11 +550,7 @@
     // Supabase config
     const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
     const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
-    const GOOGLE_CLIENT_ID=718648513425-jssnq681vdsmi7dgjdkg8khfgg470vrk.apps.googleusercontent.com
-    const GOOGLE_CLIENT_SECRET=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
-    const GITHUB_CLIENT_ID=Iv23liwhA72fCpKqEF4Z
-    const GITHUB_CLIENT_SECRET=4465c3f102d0c0c293a6c32ababb88fd269ffe83
-    const supabase = window.supabase = window.supabase || supabase.createClient(supabaseUrl, supabaseKey);
+    const supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
     // Setup password toggles for all dynamic content
     function setupPasswordToggles() {
@@ -655,14 +659,12 @@
     }
     async function checkAuthStatus() {
       try {
-        const storedSession = localStorage.getItem('supabase_session') || sessionStorage.getItem('supabase_session');
-        if (storedSession) {
-          const { data, error } = await supabase.auth.setSession(JSON.parse(storedSession));
-          if (!error && data.session) redirectToMain();
+        const { data, error } = await supabase.auth.getSession();
+        if (!error && data.session) {
+          redirectToMain();
         }
       } catch (error) {
-        localStorage.removeItem('supabase_session');
-        sessionStorage.removeItem('supabase_session');
+        console.error('Auth check error:', error);
       }
     }
     checkAuthStatus();
@@ -738,7 +740,8 @@
           options: {
             data: {
               signup_date: new Date().toISOString()
-            }
+            },
+            emailRedirectTo: window.location.origin + '/main.html'
           }
         });
         if (error) throw error;
@@ -769,7 +772,11 @@
         const { data, error } = await supabase.auth.signInWithOAuth({
           provider: provider,
           options: {
-            redirectTo: window.location.origin + '/main.html'
+            redirectTo: window.location.origin + '/main.html',
+            queryParams: {
+              access_type: 'offline',
+              prompt: 'consent'
+            }
           }
         });
         if (error) throw error;
@@ -777,6 +784,8 @@
         alert(`Failed to login with ${provider}: ${error.message}`);
       }
     }
+    document.getElementById('googleLoginBtn').addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('githubLoginBtn').addEventListener('click', () => handleSocialLogin('github'));
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
     document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
 
@@ -914,9 +923,10 @@
         btnText.textContent = 'Setting...';
         spinner.style.display = 'inline-block';
         try {
-          await supabase.auth.getSession();
-          const { data, error } = await supabase.auth.updateUser({ password });
+          const { data: { user }, error } = await supabase.auth.getUser();
           if (error) throw error;
+          const { data, error: updateError } = await supabase.auth.updateUser({ password });
+          if (updateError) throw updateError;
           document.getElementById('reset-success').textContent = 'Password updated! Redirecting to login...';
           document.getElementById('reset-success').style.display = 'block';
           setTimeout(() => {
