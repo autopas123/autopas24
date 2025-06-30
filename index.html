@@ -518,12 +518,12 @@
     <button class="modal-button" onclick="openModal()">Click here to login</button>
   </div>
 <script>
-  // --- Config: Fill in your Supabase Project URL and Anon Key below ---
+  // Supabase Configuration
   const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
+  const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
 
   // Initialize Supabase client
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey, {
     auth: {
       autoRefreshToken: true,
       persistSession: true,
@@ -598,10 +598,10 @@
     element.classList.add('show');
   }
   function hideError(elementId) {
-    document.getElementById(elementId).classList.remove('show');
+    document.getElementById(elementId).class.classList.remove('show');
   }
 
-  // Modal controls (functions made global for HTML attribute usage)
+  // Modal controls
   function openModal() { modal.classList.add('is-open'); }
   function closeModal() { modal.classList.remove('is-open'); }
   function switchToSignup() {
@@ -614,6 +614,7 @@
     formLogin.classList.add('active');
     document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
   }
+
   // Make functions available globally for inline onclick
   window.openModal = openModal;
   window.closeModal = closeModal;
