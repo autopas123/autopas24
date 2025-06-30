@@ -531,8 +531,37 @@
     const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
     
-    // Initialize Supabase
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Initialize Supabase with enhanced config
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
+    });
+    
+    // Session management functions
+    function setSession(key, value) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.error('Session storage error:', e);
+      }
+    }
+    
+    function getSession(key) {
+      try {
+        const item = sessionStorage.getItem(key);
+        return item ? JSON.parse(item) : null;
+      } catch (e) {
+        console.error('Session storage error:', e);
+        return null;
+      }
+    }
+    
+    function clearSession() {
+      sessionStorage.clear();
+    }
     
     // Get the current origin (works for both localhost and production)
     const currentOrigin = window.location.origin;
@@ -648,6 +677,34 @@
       }
     });
     
+    // Forgot password handler
+    document.querySelector('.forgot-password').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      
+      if (!email || !validateEmail(email)) {
+        const inputEmail = prompt('Please enter your email to reset password:');
+        if (!inputEmail || !validateEmail(inputEmail)) {
+          alert('Please enter a valid email address');
+          return;
+        }
+        email = inputEmail;
+      }
+      
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: `${currentOrigin}/update-password.html`
+        });
+        
+        if (error) throw error;
+        
+        alert('Password reset link has been sent to your email. Please check your inbox.');
+      } catch (error) {
+        console.error('Password reset error:', error);
+        alert('Error: ' + error.message);
+      }
+    });
+    
     // Login function
     document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
@@ -691,12 +748,23 @@
         
         if (error) throw error;
         
+        // Set session data for dashboard
+        setSession('autopas24_auth', {
+          loggedIn: true,
+          user: data.user,
+          timestamp: new Date().getTime()
+        });
+        
         // Redirect to dashboard
-        window.location.href = "dashboard.html";
+        const redirectUrl = sessionStorage.getItem('redirectAfterLogin') || 'main.html';
+        window.location.href = redirectUrl;
         
       } catch (error) {
         console.error('Login error:', error);
-        showError('password-error', error.message || 'Login failed. Please try again.');
+        const errorMsg = error.message.includes('Invalid login credentials') 
+          ? 'Invalid email or password'
+          : error.message || 'Login failed. Please try again.';
+        showError('password-error', errorMsg);
       } finally {
         // Reset button state
         loginBtn.disabled = false;
@@ -752,7 +820,7 @@
           email,
           password,
           options: {
-            emailRedirectTo: currentOrigin + 'main.html'
+            emailRedirectTo: `${currentOrigin}/main.html`
           }
         });
         
@@ -782,10 +850,18 @@
     // Social login function
     async function handleSocialLogin(provider) {
       try {
+        const buttonId = `${provider}SignupBtn`;
+        const button = document.getElementById(buttonId);
+        const originalHTML = button.innerHTML;
+        
+        // Show loading state
+        button.innerHTML = `<span class="spinner"></span>`;
+        button.disabled = true;
+        
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: provider,
           options: {
-            redirectTo: currentOrigin + 'main.html'
+            redirectTo: `${currentOrigin}/main.html`
           }
         });
         
@@ -793,7 +869,9 @@
         
       } catch (error) {
         console.error(`${provider} login error:`, error);
-        alert(`Failed to login with ${provider}: ${error.message}`);
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+        showError('email-error', `Failed to login with ${provider}: ${error.message}`);
       }
     }
     
@@ -808,6 +886,12 @@
         
         if (session) {
           console.log('User is logged in:', session.user);
+          // Set session data for dashboard
+          setSession('autopas24_auth', {
+            loggedIn: true,
+            user: session.user,
+            timestamp: new Date().getTime()
+          });
           window.location.href = "main.html";
         }
       } catch (error) {
@@ -824,9 +908,16 @@
       
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session.user);
+        // Set session data for dashboard
+        setSession('autopas24_auth', {
+          loggedIn: true,
+          user: session.user,
+          timestamp: new Date().getTime()
+        });
         window.location.href = "main.html";
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out');
+        clearSession();
       }
     });
   </script>
