@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AutoPas24 </title>
+  <title>AutoPas24</title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -507,8 +507,8 @@
             <button class="social-button" id="googleSignupBtn">
               <i class="fab fa-google"></i> Google
             </button>
-            <button class="social-button" id="facebookSignupBtn">
-              <i class="fab fa-facebook-f"></i> Facebook
+            <button class="social-button" id="githubSignupBtn">
+              <i class="fab fa-github"></i> GitHub
             </button>
           </div>
           
@@ -527,9 +527,9 @@
   </div>
 
   <script>
-    // Configuration - Replace these with your actual values...................................................................................................................................
-    const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
+    // Configuration - Replace these with your actual Supabase values
+    const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
     
     // Initialize Supabase with enhanced config
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -680,7 +680,7 @@
     // Forgot password handler
     document.querySelector('.forgot-password').addEventListener('click', async (e) => {
       e.preventDefault();
-      const email = document.getElementById('email').value.trim();
+      let email = document.getElementById('email').value.trim();
       
       if (!email || !validateEmail(email)) {
         const inputEmail = prompt('Please enter your email to reset password:');
@@ -877,7 +877,7 @@
     
     // Add event listeners for social buttons
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('facebookSignupBtn').addEventListener('click', () => handleSocialLogin('facebook'));
+    document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
     
     // Listen for auth state changes (without auto-redirect)
     supabaseClient.auth.onAuthStateChange((event, session) => {
