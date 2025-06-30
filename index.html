@@ -834,15 +834,43 @@
 
 
 // Fixed OAuth handlers
-    document.getElementById('googleSignupBtn').addEventListener('click', (e) => {
+    document.getElementById('googleSignupBtn').addEventListener('click', async (e) => {
       e.preventDefault();
-      window.location.href = '/auth/google';
+      try {
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}/api/auth/callback`
+          }
+        });
+        if (error) throw error;
+      } catch (error) {
+        console.error('Google OAuth error:', error);
+        showError('signup-email-error', 'Google login failed');
+      }
     });
 
-    document.getElementById('githubSignupBtn').addEventListener('click', (e) => {
+    document.getElementById('githubSignupBtn').addEventListener('click', async (e) => {
       e.preventDefault();
-      window.location.href = '/auth/github';
+      try {
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: 'github',
+          options: {
+            redirectTo: `${window.location.origin}/api/auth/callback`
+          }
+        });
+        if (error) throw error;
+      } catch (error) {
+        console.error('GitHub OAuth error:', error);
+        showError('signup-email-error', 'GitHub login failed');
+      }
     });
+
+    // Initialize Supabase client
+    const supabase = createClient(
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_KEY
+    );
 
     // Fixed forgot password handler
     document.getElementById('sendResetLinkBtn').addEventListener('click', async function() {
@@ -860,20 +888,20 @@
       resetLinkSpinner.style.display = 'inline-block';
       
       try {
-        const response = await fetch('/api/forgot-password', {
+        const response = await fetch('/api/auth/forgot-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email })
         });
 
         if (!response.ok) {
-          const error = await response.text();
-          throw new Error(error);
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to send reset email');
         }
 
         const data = await response.json();
         document.getElementById('forgot-email-error').classList.remove('show');
-        document.getElementById('forgot-success-message').textContent = data.message || 'Password reset link sent! Check your email.';
+        document.getElementById('forgot-success-message').textContent = data.message;
         document.getElementById('forgot-success-message').style.display = 'block';
       } catch (error) {
         showError('forgot-email-error', error.message);
@@ -883,9 +911,6 @@
         sendResetLinkBtn.disabled = false;
       }
     });
-
-
-
 
 
 
