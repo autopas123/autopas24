@@ -527,7 +527,7 @@
   </div>
 
   <script>
-    // Configuration - Replace these with your actual values
+    // Configuration - Replace these with your actual values...................................................................................................................................
     const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
     
@@ -879,42 +879,18 @@
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
     document.getElementById('facebookSignupBtn').addEventListener('click', () => handleSocialLogin('facebook'));
     
-    // Check for existing session on page load
-    async function checkAuthStatus() {
-      try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        
-        if (session) {
-          console.log('User is logged in:', session.user);
-          // Set session data for dashboard
-          setSession('autopas24_auth', {
-            loggedIn: true,
-            user: session.user,
-            timestamp: new Date().getTime()
-          });
-          window.location.href = "main.html";
-        }
-      } catch (error) {
-        console.error('Session check error:', error);
-      }
-    }
-    
-    // Initialize auth check
-    checkAuthStatus();
-    
-    // Listen for auth state changes
+    // Listen for auth state changes (without auto-redirect)
     supabaseClient.auth.onAuthStateChange((event, session) => {
       console.log('Auth state changed:', event, session);
       
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session.user);
-        // Set session data for dashboard
+        // Set session data but don't redirect
         setSession('autopas24_auth', {
           loggedIn: true,
           user: session.user,
           timestamp: new Date().getTime()
         });
-        window.location.href = "main.html";
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out');
         clearSession();
