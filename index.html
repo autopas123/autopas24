@@ -8,13 +8,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Nunito", sans-serif;
       color: rgba(0, 0, 0, 0.7);
-      background: linear-gradient(120deg, #f6be44 0%, #fff5e1 100%);
-      min-height: 100vh;
-      overflow-x: hidden;
+      background: #faf6f2;
     }
     .container {
       height: 200vh;
@@ -33,42 +32,6 @@
       font-size: 32px;
       font-weight: 800;
       z-index: 10;
-      pointer-events: none;
-    }
-    .scroll-down::after {
-      content: '';
-      display: block;
-      margin: 32px auto 0 auto;
-      width: 40px;
-      height: 40px;
-      border: 3px solid #7a6358;
-      border-radius: 50%;
-      border-top: 3px solid #f6be44;
-      border-right: 3px solid #f6be44;
-      animation: premium-spin 1.5s cubic-bezier(.68,-0.55,.27,1.55) infinite;
-    }
-    @keyframes premium-spin {
-      0% { transform: rotate(0deg) scale(1) }
-      60% { transform: rotate(180deg) scale(1.15) }
-      100% { transform: rotate(360deg) scale(1) }
-    }
-    .premium-glow {
-      position: absolute;
-      top: 60%;
-      left: 50%;
-      width: 120px;
-      height: 120px;
-      background: radial-gradient(circle at 50% 50%, rgba(246,190,68,0.4) 0%, rgba(122,99,88,0.04) 90%);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 9;
-      filter: blur(2.5px);
-      opacity: 0.8;
-      animation: glow-pulse 2.2s ease-in-out infinite;
-    }
-    @keyframes glow-pulse {
-      0%,100% { opacity: 0.7; }
-      50% { opacity: 1; }
     }
     .modal {
       position: fixed;
@@ -82,7 +45,7 @@
       align-items: center;
       justify-content: center;
       transition: 0.4s;
-      z-index: 120;
+      z-index: 999;
     }
     .modal-container {
       display: flex;
@@ -97,7 +60,6 @@
       background: #fff;
       transform: translateY(100px) scale(0.4);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      z-index: 130;
     }
     .modal-title {
       font-size: 26px;
@@ -143,10 +105,7 @@
       box-shadow: 0 10px 40px rgba(0, 0, 0, 0.16);
       transition: 0.3s;
       font-weight: 600;
-      z-index: 140;
-      position: relative;
-      opacity: 1;
-      pointer-events: auto;
+      margin-top: 1rem;
     }
     .modal-button:hover {
       background: rgba(255, 255, 255, 0.9);
@@ -161,6 +120,7 @@
       margin-bottom: 20px;
       transition: 0.3s;
       position: relative;
+      background: #f9f7f4;
     }
     .input-block input {
       outline: 0;
@@ -284,10 +244,10 @@
     .modal.is-open .modal-right img {
       transform: scale(1);
     }
-    .form-login, .form-signup {
+    .form-login, .form-signup, .form-reset {
       display: none;
     }
-    .form-login.active, .form-signup.active {
+    .form-login.active, .form-signup.active, .form-reset.active {
       display: block;
     }
     .error-message {
@@ -373,10 +333,6 @@
       .modal-left {
         padding: 40px 20px 20px;
       }
-      .premium-glow {
-        width: 80px;
-        height: 80px;
-      }
     }
     .spinner {
       display: inline-block;
@@ -390,49 +346,20 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-    /* Forgot Password Modal */
-    .forgot-password-modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.7);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-    }
-    .forgot-password-container {
-      background: white;
-      padding: 30px;
-      border-radius: 10px;
-      max-width: 500px;
-      width: 90%;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-      position: relative;
-    }
-    .forgot-password-close {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      cursor: pointer;
-      font-size: 20px;
-      color: #666;
-    }
-    .forgot-password-title {
-      font-size: 22px;
-      margin-bottom: 20px;
+    /* Reset Password Modal */
+    .form-reset .input-block label {
       color: #55311c;
+      font-size: 15px;
+      font-weight: bold;
     }
-    .forgot-password-desc {
-      margin-bottom: 20px;
-      color: #666;
+    .form-reset .reset-message {
+      margin-top: 1.2em;
+      color: #e74c3c;
+      font-size: 15px;
+      text-align: center;
     }
-    .success-message {
+    .form-reset .success {
       color: #2ecc71;
-      display: none;
-      margin-top: 10px;
     }
   </style>
 </head>
@@ -507,6 +434,18 @@
           </div>
           <p class="sign-up">Already have an account? <a onclick="switchToLogin()">Login now</a></p>
         </div>
+        <!-- Password Reset (magic link destination) -->
+        <div class="form-reset">
+          <h1 class="modal-title">Reset Password</h1>
+          <form id="resetForm">
+            <div class="input-block">
+              <label for="newPassword">New Password</label>
+              <input type="password" id="newPassword" placeholder="Enter new password" required minlength="8">
+            </div>
+            <button class="input-button" type="submit" id="resetBtn">Set New Password</button>
+            <div class="reset-message" id="resetMsg"></div>
+          </form>
+        </div>
       </div>
       <div class="modal-right">
         <img src="https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?auto=format&fit=crop&w=1000&q=80" alt="Smart gate system" />
@@ -519,10 +458,8 @@
   </div>
 <script>
   // --- Config: Fill in your Supabase Project URL and Anon Key below ---
-  const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
-
-  // Initialize Supabase client
+  const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       autoRefreshToken: true,
@@ -531,23 +468,22 @@
     }
   });
 
-  // Session helpers
-  function setSession(key, value) {
-    try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-  }
-  function getSession(key) {
-    try { const item = sessionStorage.getItem(key); return item ? JSON.parse(item) : null; } catch (e) { return null; }
-  }
+  function setSession(key, value) { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+  function getSession(key) { try { const item = sessionStorage.getItem(key); return item ? JSON.parse(item) : null; } catch (e) { return null; } }
   function clearSession() { sessionStorage.clear(); }
 
-  // DOM references
   const modal = document.querySelector('.modal');
   const modalButton = document.querySelector('.modal-button');
   const closeButton = document.querySelector('.close-button');
   const formLogin = document.querySelector('.form-login');
   const formSignup = document.querySelector('.form-signup');
+  const formReset = document.querySelector('.form-reset');
 
-  // Password show/hide toggles
+  function showOnly(form) {
+    [formLogin, formSignup, formReset].forEach(f => f.classList.remove('active'));
+    form.classList.add('active');
+  }
+
   document.querySelectorAll('.toggle-password').forEach(icon => {
     icon.addEventListener('click', () => {
       const input = document.getElementById(icon.dataset.target);
@@ -563,7 +499,6 @@
     });
   });
 
-  // Password strength meter
   function calculatePasswordStrength(password) {
     let strength = 0;
     if (password.length >= 8) strength += 1;
@@ -583,7 +518,6 @@
     else bar.style.backgroundColor = '#2ecc71';
   });
 
-  // Validation helpers
   function validateEmail(email) {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(email);
@@ -601,33 +535,33 @@
     document.getElementById(elementId).classList.remove('show');
   }
 
-  // Modal controls (functions made global for HTML attribute usage)
   function openModal() { modal.classList.add('is-open'); }
   function closeModal() { modal.classList.remove('is-open'); }
-  function switchToSignup() {
-    formLogin.classList.remove('active');
-    formSignup.classList.add('active');
-    document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
-  }
-  function switchToLogin() {
-    formSignup.classList.remove('active');
-    formLogin.classList.add('active');
-    document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
-  }
-  // Make functions available globally for inline onclick
+  function switchToSignup() { showOnly(formSignup); document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show')); }
+  function switchToLogin() { showOnly(formLogin); document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show')); }
+  function switchToReset() { showOnly(formReset); }
   window.openModal = openModal;
   window.closeModal = closeModal;
   window.switchToSignup = switchToSignup;
   window.switchToLogin = switchToLogin;
 
-  // Event listeners for open/close modal
   modalButton.addEventListener('click', openModal);
   closeButton.addEventListener('click', closeModal);
   modal.addEventListener('click', function(e) {
     if (e.target === modal) closeModal();
   });
 
-  // Forgot password
+  // Detect if user is coming from supabase password reset magic link
+  document.addEventListener('DOMContentLoaded', function() {
+    const hash = window.location.hash || '';
+    // Supabase sets #access_token if coming from magic link
+    if (hash.includes('access_token') || window.location.pathname.endsWith('update-password.html')) {
+      // Show modal and reset view
+      openModal();
+      showOnly(formReset);
+    }
+  });
+
   document.querySelector('.forgot-password').addEventListener('click', async (e) => {
     e.preventDefault();
     let email = document.getElementById('email').value.trim();
@@ -641,7 +575,7 @@
     }
     try {
       const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/update-password.html`
+        redirectTo: `${window.location.origin}${window.location.pathname}`
       });
       if (error) throw error;
       alert('Password reset link has been sent to your email.');
@@ -650,7 +584,6 @@
     }
   });
 
-  // Login
   document.getElementById('loginBtn').addEventListener('click', async function() {
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
@@ -685,7 +618,6 @@
     }
   });
 
-  // Signup
   document.getElementById('signupBtn').addEventListener('click', async function() {
     const email = document.getElementById('signupEmail').value.trim();
     const password = document.getElementById('signupPassword').value;
@@ -728,7 +660,6 @@
     }
   });
 
-  // Social login
   async function handleSocialLogin(provider) {
     try {
       const buttonId = `${provider}SignupBtn`;
@@ -750,8 +681,12 @@
   document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
   document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
 
-  // Auth state change
   supabaseClient.auth.onAuthStateChange((event, session) => {
+    // for reset password, show reset form on magic link
+    if (event === 'PASSWORD_RECOVERY') {
+      openModal();
+      showOnly(formReset);
+    }
     if (event === 'SIGNED_IN') {
       setSession('autopas24_auth', {
         loggedIn: true,
@@ -760,6 +695,31 @@
       });
     } else if (event === 'SIGNED_OUT') {
       clearSession();
+    }
+  });
+
+  // Password reset logic (used for magic link with #access_token)
+  document.getElementById('resetForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const resetBtn = document.getElementById('resetBtn');
+    const resetMsg = document.getElementById('resetMsg');
+    const newPassword = document.getElementById('newPassword').value;
+    resetBtn.disabled = true;
+    resetMsg.textContent = '';
+    resetMsg.className = 'reset-message';
+    if (newPassword.length < 8) {
+      resetMsg.textContent = 'Password must be at least 8 characters';
+      resetBtn.disabled = false;
+      return;
+    }
+    const { data, error } = await supabaseClient.auth.updateUser({ password: newPassword });
+    if (error) {
+      resetMsg.textContent = error.message;
+      resetBtn.disabled = false;
+    } else {
+      resetMsg.textContent = 'Password updated! You can now log in.';
+      resetMsg.className = 'reset-message success';
+      setTimeout(() => { switchToLogin(); }, 1500);
     }
   });
 </script>
