@@ -823,6 +823,78 @@
       e.preventDefault();
       window.location.href = '/api/auth/github';
     });
+
+
+
+
+
+
+
+
+
+
+// Fixed OAuth handlers
+    document.getElementById('googleSignupBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = '/auth/google';
+    });
+
+    document.getElementById('githubSignupBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = '/auth/github';
+    });
+
+    // Fixed forgot password handler
+    document.getElementById('sendResetLinkBtn').addEventListener('click', async function() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      
+      if (!validateEmail(email)) {
+        showError('forgot-email-error', 'Please enter a valid email');
+        return;
+      }
+      
+      const resetLinkText = document.getElementById('resetLinkText');
+      const resetLinkSpinner = document.getElementById('resetLinkSpinner');
+      sendResetLinkBtn.disabled = true;
+      resetLinkText.textContent = 'Sending...';
+      resetLinkSpinner.style.display = 'inline-block';
+      
+      try {
+        const response = await fetch('/api/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+
+        if (!response.ok) {
+          const error = await response.text();
+          throw new Error(error);
+        }
+
+        const data = await response.json();
+        document.getElementById('forgot-email-error').classList.remove('show');
+        document.getElementById('forgot-success-message').textContent = data.message || 'Password reset link sent! Check your email.';
+        document.getElementById('forgot-success-message').style.display = 'block';
+      } catch (error) {
+        showError('forgot-email-error', error.message);
+      } finally {
+        resetLinkText.textContent = 'Send Reset Link';
+        resetLinkSpinner.style.display = 'none';
+        sendResetLinkBtn.disabled = false;
+      }
+    });
+
+
+
+
+
+
+
+
+
+
+
+    
   </script>
 </body>
 </html>
