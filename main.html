@@ -9,6 +9,8 @@
     <link rel="icon" type="image/svg+xml" href="./images/whitelogo.png"> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
     
+    <!-- Added Supabase JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.js"></script>
     <script defer src="main.js"></script>
     <title>AUTOPAS24 - Gate Automation</title>
@@ -26,6 +28,11 @@
         </ul>
         
         <script>
+        // Initialize Supabase client
+        const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
+        const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
         // Session management functions
         function setSession(key, value) {
             sessionStorage.setItem(key, JSON.stringify(value));
@@ -48,7 +55,7 @@
             }
         }
         
-        // Logout function
+        // Enhanced logout function with Supabase integration
         async function logoutUser() {
             const logoutBtn = document.getElementById('logoutBtn');
             const originalContent = logoutBtn.innerHTML;
@@ -57,6 +64,10 @@
                 // Show loading state
                 logoutBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><p>Logging out...</p>';
                 logoutBtn.style.pointerEvents = 'none';
+                
+                // Sign out from Supabase
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
                 
                 // Clear session data
                 clearSession();
@@ -69,8 +80,13 @@
                 
             } catch (error) {
                 console.error('Logout error:', error);
-                logoutBtn.innerHTML = originalContent;
-                logoutBtn.style.pointerEvents = 'auto';
+                logoutBtn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><p>Logout Failed</p>';
+                
+                // Revert to original state after 2 seconds
+                setTimeout(() => {
+                    logoutBtn.innerHTML = originalContent;
+                    logoutBtn.style.pointerEvents = 'auto';
+                }, 2000);
                 
                 // Force redirect even if error occurs
                 window.location.href = "index.html";
@@ -80,6 +96,14 @@
         // Initialize - check auth status when page loads
         document.addEventListener('DOMContentLoaded', function() {
             checkAuth();
+            
+            // Set up Supabase auth state listener
+            supabase.auth.onAuthStateChange((event, session) => {
+                if (event === 'SIGNED_OUT') {
+                    clearSession();
+                    window.location.href = "index.html";
+                }
+            });
         });
         </script>
     </aside>
@@ -307,6 +331,10 @@ async function logoutUser() {
         // Clear session
         AuthManager.clearSession();
         
+        // Sign out from Supabase
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+        
         // Add slight delay for better UX
         await new Promise(resolve => setTimeout(resolve, 800));
         
@@ -322,6 +350,34 @@ async function logoutUser() {
         window.location.href = "index.html";
     }
 }
+
+// Navigation function
+function Navigate(index) {
+    const swiper = document.querySelector('.mySwiper').swiper;
+    swiper.slideTo(index);
+    
+    // Update active link
+    document.querySelectorAll('.Links li').forEach((li, i) => {
+        li.classList.toggle('activeLink', i === index);
+    });
+}
+
+// Initialize Swiper
+const swiper = new Swiper(".mySwiper", {
+    direction: "vertical",
+    mousewheel: true,
+    keyboard: true,
+    effect: "creative",
+    creativeEffect: {
+        prev: {
+            shadow: true,
+            translate: [0, 0, -400],
+        },
+        next: {
+            translate: [0, "100%", 0],
+        },
+    },
+});
 </script>
 </body>
 </html>
