@@ -538,6 +538,21 @@
     </div>
   </div>
 
+  
+  
+  
+  
+  
+  
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+
+
+
+
+  
   <script>
     // Utility functions
     function validateEmail(email) {
@@ -833,91 +848,66 @@
 
 
 
-// Initialize Supabase client
-  const supabase = createClient(
-    'https://your_project_url.supabase.co',
-    'your_anon_public_key'
-  );
 
-  // Fixed OAuth handlers
-  document.getElementById('googleSignupBtn').addEventListener('click', async (e) => {
-    e.preventDefault();
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: window.location.origin + '/api/auth/callback'
-        }
-      });
-      if (error) throw error;
-    } catch (error) {
-      console.error('Google OAuth error:', error);
-      showError('signup-email-error', 'Google login failed: ' + error.message);
-    }
-  });
 
-  document.getElementById('githubSignupBtn').addEventListener('click', async (e) => {
-    e.preventDefault();
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'github',
-        options: {
-          redirectTo: window.location.origin + '/api/auth/callback'
-        }
-      });
-      if (error) throw error;
-    } catch (error) {
-      console.error('GitHub OAuth error:', error);
-      showError('signup-email-error', 'GitHub login failed: ' + error.message);
-    }
-  });
+    // Initialize Supabase
+    const supabase = createClient(
+      'https://your-project-ref.supabase.co',
+      'your-anon-key'
+    );
 
-  // Fixed forgot password handler
-  document.getElementById('sendResetLinkBtn').addEventListener('click', async function() {
-    const email = document.getElementById('forgotEmail').value.trim();
-    
-    if (!validateEmail(email)) {
-      showError('forgot-email-error', 'Please enter a valid email');
-      return;
-    }
-    
-    const resetLinkText = document.getElementById('resetLinkText');
-    const resetLinkSpinner = document.getElementById('resetLinkSpinner');
-    sendResetLinkBtn.disabled = true;
-    resetLinkText.textContent = 'Sending...';
-    resetLinkSpinner.style.display = 'inline-block';
-    
-    try {
-      const response = await fetch('/api/auth/forgot-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to send reset email');
+    // Login handler
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        
+        localStorage.setItem('access_token', data.access_token);
+        window.location.href = '/dashboard';
+      } catch (error) {
+        alert('Login failed: ' + error.message);
       }
+    });
 
-      const data = await response.json();
-      document.getElementById('forgot-email-error').classList.remove('show');
-      document.getElementById('forgot-success-message').textContent = data.message;
-      document.getElementById('forgot-success-message').style.display = 'block';
-    } catch (error) {
-      showError('forgot-email-error', error.message);
-    } finally {
-      resetLinkText.textContent = 'Send Reset Link';
-      resetLinkSpinner.style.display = 'none';
-      sendResetLinkBtn.disabled = false;
-    }
-  });
+    // Forgot password handler
+    document.getElementById('sendResetLinkBtn').addEventListener('click', async () => {
+      const email = document.getElementById('forgotEmail').value;
+      
+      try {
+        const response = await fetch('/api/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        
+        alert(data.message);
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    });
 
+    // OAuth handlers
+    document.getElementById('googleSignupBtn').addEventListener('click', () => {
+      window.location.href = '/auth/google';
+    });
 
-
-
-
+    document.getElementById('githubSignupBtn').addEventListener('click', () => {
+      window.location.href = '/auth/github';
+    });
     
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
 </body>
 </html>
