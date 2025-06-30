@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AutoPas24 Login/Sign-Up</title>
+  <title>AutoPas24 </title>
   <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
   <!-- Load Supabase client first -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -394,11 +396,38 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+
+    .social-buttons {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 1rem;
+    }
+
+    .social-button {
+      background-color: #f1f1f1;
+      border: none;
+      border-radius: 6px;
+      padding: 0.6em 1.2em;
+      font-size: 1em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      transition: background-color 0.2s ease;
+    }
+
+    .social-button:hover {
+      background-color: #ddd;
+    }
+
+    .social-button i {
+      font-size: 1.2em;
+    }
   </style>
 </head>
 <body>
   <!-- Scroll-down prompt and container -->
-  <div class="scroll-down">SCROLL DOWN</div>
+  <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
   <!-- Modal UI -->
@@ -436,16 +465,6 @@
           </button>
           
           <div class="divider">OR</div>
-          
-          <div class="social-buttons">
-            <button class="social-button" id="googleLoginBtn">
-              <i class="fab fa-google"></i> Google
-            </button>
-            <button class="social-button" id="facebookLoginBtn">
-              <i class="fab fa-facebook-f"></i> Facebook
-            </button>
-          </div>
-          
           <p class="sign-up">Don't have an account? <a onclick="switchToSignup()">Sign up now</a></p>
         </div>
 
@@ -514,6 +533,9 @@
     
     // Initialize Supabase
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // Get the current origin (works for both localhost and production)
+    const currentOrigin = window.location.origin;
     
     // DOM Elements
     const modal = document.querySelector('.modal');
@@ -669,8 +691,8 @@
         
         if (error) throw error;
         
-        alert('Login successful! Redirecting...');
-        // window.location.href = '/dashboard';
+        // Redirect to dashboard
+        window.location.href = "dashboard.html";
         
       } catch (error) {
         console.error('Login error:', error);
@@ -683,7 +705,7 @@
       }
     });
     
-    // Signup function - FIXED VERSION
+    // Signup function
     document.getElementById('signupBtn').addEventListener('click', async function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
@@ -730,7 +752,7 @@
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin
+            emailRedirectTo: currentOrigin + 'main.html'
           }
         });
         
@@ -757,20 +779,17 @@
       }
     });
     
-    // Social login functions
+    // Social login function
     async function handleSocialLogin(provider) {
       try {
-        const { data, error } = await supabaseClient.auth.signInWithOAuth({
+        const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: provider,
           options: {
-            redirectTo: window.location.origin
+            redirectTo: currentOrigin + 'main.html'
           }
         });
         
         if (error) throw error;
-        
-        alert(`Logged in with ${provider}! Redirecting...`);
-        // window.location.href = '/dashboard';
         
       } catch (error) {
         console.error(`${provider} login error:`, error);
@@ -779,18 +798,20 @@
     }
     
     // Add event listeners for social buttons
-    document.getElementById('googleLoginBtn').addEventListener('click', () => handleSocialLogin('google'));
-    document.getElementById('facebookLoginBtn').addEventListener('click', () => handleSocialLogin('facebook'));
     document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
     document.getElementById('facebookSignupBtn').addEventListener('click', () => handleSocialLogin('facebook'));
     
     // Check for existing session on page load
     async function checkAuthStatus() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      
-      if (session) {
-        console.log('User is logged in:', session.user);
-        // window.location.href = '/dashboard';
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        
+        if (session) {
+          console.log('User is logged in:', session.user);
+          window.location.href = "main.html";
+        }
+      } catch (error) {
+        console.error('Session check error:', error);
       }
     }
     
@@ -803,6 +824,7 @@
       
       if (event === 'SIGNED_IN') {
         console.log('User signed in:', session.user);
+        window.location.href = "main.html";
       } else if (event === 'SIGNED_OUT') {
         console.log('User signed out');
       }
