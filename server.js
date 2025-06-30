@@ -8,14 +8,7 @@ app.use(express.json());
 // Initialize Supabase
 const supabase = createClient(
   process.env.SUPABASE_URL,
-  process.env.SUPABASE_KEY,
-  {
-    auth: {
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: true
-    }
-  }
+  process.env.SUPABASE_KEY
 );
 
 // Password strength checker
@@ -33,7 +26,7 @@ const checkPasswordStrength = (password) => {
 };
 
 // OAuth Redirect Handler
-app.get('/auth/redirect', async (req, res) => {
+app.get('/api/auth/callback', async (req, res) => {
   const { code } = req.query;
   if (!code) return res.status(400).send('Authorization code missing');
 
@@ -41,14 +34,14 @@ app.get('/auth/redirect', async (req, res) => {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) throw error;
 
-    res.redirect(`/dashboard?access_token=${data.session.access_token}`);
+    res.redirect(`/?access_token=${data.session.access_token}`);
   } catch (error) {
     res.status(500).send(`Authentication failed: ${error.message}`);
   }
 });
 
 // Auth endpoints
-app.post('/api/login', async (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -63,7 +56,7 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-app.post('/api/signup', async (req, res) => {
+app.post('/api/auth/signup', async (req, res) => {
   try {
     const { email, password } = req.body;
     const strength = checkPasswordStrength(password);
@@ -84,7 +77,7 @@ app.post('/api/signup', async (req, res) => {
   }
 });
 
-app.post('/api/forgot-password', async (req, res) => {
+app.post('/api/auth/forgot-password', async (req, res) => {
   try {
     const { email } = req.body;
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -98,7 +91,7 @@ app.post('/api/forgot-password', async (req, res) => {
   }
 });
 
-app.post('/api/reset-password', async (req, res) => {
+app.post('/api/auth/reset-password', async (req, res) => {
   try {
     const { token, new_password } = req.body;
     const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
@@ -116,27 +109,6 @@ app.post('/api/reset-password', async (req, res) => {
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
-});
-
-// OAuth URLs
-app.get('/auth/google', (req, res) => {
-  const url = supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${process.env.VERCEL_URL}/auth/redirect`
-    }
-  });
-  res.redirect(url.url);
-});
-
-app.get('/auth/github', (req, res) => {
-  const url = supabase.auth.signInWithOAuth({
-    provider: 'github',
-    options: {
-      redirectTo: `${process.env.VERCEL_URL}/auth/redirect`
-    }
-  });
-  res.redirect(url.url);
 });
 
 // Serve static files
