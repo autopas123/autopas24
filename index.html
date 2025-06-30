@@ -1,24 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>AutoPas24 - Login & Reset Password</title>
-  <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoPas24 Login/Sign-Up</title>
+  <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Load Supabase client first -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: "Nunito", sans-serif;
       color: rgba(0, 0, 0, 0.7);
-      background: linear-gradient(120deg, #f6be44 0%, #fff5e1 100%);
-      min-height: 100vh;
-      overflow-x: hidden;
     }
+
     .container {
       height: 200vh;
       background: url('https://images.unsplash.com/photo-1538137524007-21e48fa42f3f?auto=format&fit=crop&w=1834&q=80') center/cover no-repeat;
     }
+
     .scroll-down {
       position: fixed;
       top: 50%;
@@ -31,44 +36,8 @@
       color: #7a6358;
       font-size: 32px;
       font-weight: 800;
-      z-index: 10;
-      pointer-events: none;
     }
-    .scroll-down::after {
-      content: '';
-      display: block;
-      margin: 32px auto 0 auto;
-      width: 40px;
-      height: 40px;
-      border: 3px solid #7a6358;
-      border-radius: 50%;
-      border-top: 3px solid #f6be44;
-      border-right: 3px solid #f6be44;
-      animation: premium-spin 1.5s cubic-bezier(.68,-0.55,.27,1.55) infinite;
-    }
-    @keyframes premium-spin {
-      0% { transform: rotate(0deg) scale(1) }
-      60% { transform: rotate(180deg) scale(1.15) }
-      100% { transform: rotate(360deg) scale(1) }
-    }
-    .premium-glow {
-      position: absolute;
-      top: 60%;
-      left: 50%;
-      width: 120px;
-      height: 120px;
-      background: radial-gradient(circle at 50% 50%, rgba(246,190,68,0.4) 0%, rgba(122,99,88,0.04) 90%);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 9;
-      filter: blur(2.5px);
-      opacity: 0.8;
-      animation: glow-pulse 2.2s ease-in-out infinite;
-    }
-    @keyframes glow-pulse {
-      0%,100% { opacity: 0.7; }
-      50% { opacity: 1; }
-    }
+
     .modal {
       position: fixed;
       left: 0;
@@ -81,8 +50,8 @@
       align-items: center;
       justify-content: center;
       transition: 0.4s;
-      z-index: 120;
     }
+
     .modal-container {
       display: flex;
       max-width: 720px;
@@ -96,18 +65,20 @@
       background: #fff;
       transform: translateY(100px) scale(0.4);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      z-index: 130;
     }
+
     .modal-title {
       font-size: 26px;
       margin: 0;
       font-weight: 700;
       color: #55311c;
     }
+
     .modal-desc {
       margin: 6px 0 30px 0;
       color: #666;
     }
+
     .modal-left {
       padding: 60px 30px 20px;
       background: #fff;
@@ -116,6 +87,7 @@
       transform: translateY(80px);
       opacity: 0;
     }
+
     .modal-right {
       flex: 2;
       font-size: 0;
@@ -123,6 +95,7 @@
       transition: 0.3s;
       position: relative;
     }
+
     .modal-right img {
       width: 100%;
       height: 100%;
@@ -130,6 +103,7 @@
       object-fit: cover;
       transition: 1.2s;
     }
+
     .modal-button {
       color: #7a6358;
       font-family: "Nunito", sans-serif;
@@ -142,15 +116,13 @@
       box-shadow: 0 10px 40px rgba(0, 0, 0, 0.16);
       transition: 0.3s;
       font-weight: 600;
-      z-index: 140;
-      position: relative;
-      opacity: 1;
-      pointer-events: auto;
     }
+
     .modal-button:hover {
       background: rgba(255, 255, 255, 0.9);
       transform: translateY(-2px);
     }
+
     .input-block {
       display: flex;
       flex-direction: column;
@@ -161,6 +133,7 @@
       transition: 0.3s;
       position: relative;
     }
+
     .input-block input {
       outline: 0;
       border: 0;
@@ -169,10 +142,12 @@
       background: transparent;
       width: calc(100% - 30px);
     }
+
     .input-block input::placeholder {
       color: #ccc;
       opacity: 1;
     }
+
     .input-label {
       font-size: 11px;
       text-transform: uppercase;
@@ -181,13 +156,16 @@
       color: #8c7569;
       transition: 0.3s;
     }
+
     .input-block:focus-within {
       border-color: #8c7569;
       box-shadow: 0 0 0 2px rgba(140, 117, 105, 0.2);
     }
+
     .input-block:focus-within .input-label {
       color: rgba(140, 117, 105, 0.8);
     }
+
     .input-button {
       padding: 12px 16px;
       border: 0;
@@ -200,44 +178,53 @@
       font-weight: 600;
       width: 100%;
     }
+
     .input-button:hover {
       background: #55311c;
     }
+
     .input-button:disabled {
       background: #ccc;
       cursor: not-allowed;
     }
+
     .modal-buttons {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 20px;
     }
+
     .modal-buttons a {
       color: rgba(51, 51, 51, 0.6);
       font-size: 14px;
       text-decoration: none;
       transition: 0.3s;
     }
+
     .modal-buttons a:hover {
       color: #8c7569;
       text-decoration: underline;
     }
+
     .sign-up {
       margin: 20px 0 0;
       font-size: 14px;
       text-align: center;
       color: #666;
     }
+
     .sign-up a {
       color: #8c7569;
       cursor: pointer;
       text-decoration: none;
       font-weight: 600;
     }
+
     .sign-up a:hover {
       text-decoration: underline;
     }
+
     .icon-button {
       position: absolute;
       right: 20px;
@@ -256,39 +243,48 @@
       border-radius: 50%;
       transition: 0.3s;
     }
+
     .icon-button:hover {
       background: rgba(0, 0, 0, 0.05);
       color: #333;
     }
+
     .modal.is-open {
       height: 100%;
       background: rgba(51, 51, 51, 0.85);
       backdrop-filter: blur(4px);
     }
+
     .modal.is-open .modal-button {
       opacity: 0;
       pointer-events: none;
     }
+
     .modal.is-open .modal-container {
       opacity: 1;
       pointer-events: auto;
       transform: translateY(0) scale(1);
       transition: 0.6s;
     }
+
     .modal.is-open .modal-left {
       transform: translateY(0);
       opacity: 1;
       transition-delay: 0.1s;
     }
+
     .modal.is-open .modal-right img {
       transform: scale(1);
     }
+
     .form-login, .form-signup {
       display: none;
     }
+
     .form-login.active, .form-signup.active {
       display: block;
     }
+
     .error-message {
       color: #e74c3c;
       font-size: 13px;
@@ -296,9 +292,11 @@
       margin-bottom: 15px;
       display: none;
     }
+
     .error-message.show {
       display: block;
     }
+
     .password-strength {
       height: 4px;
       background: #eee;
@@ -306,18 +304,21 @@
       border-radius: 2px;
       overflow: hidden;
     }
+
     .password-strength-bar {
       height: 100%;
       width: 0;
       background: #e74c3c;
       transition: 0.3s;
     }
+
     .social-buttons {
       display: flex;
       gap: 10px;
       margin: 20px 0;
       justify-content: center;
     }
+
     .social-button {
       background: #f5f5f5;
       border: 1px solid #ddd;
@@ -333,13 +334,16 @@
       color: #333;
       font-weight: 600;
     }
+
     .social-button:hover {
       background: #eee;
       border-color: #ccc;
     }
+
     .social-button i {
       font-size: 16px;
     }
+
     .divider {
       display: flex;
       align-items: center;
@@ -347,6 +351,7 @@
       color: #999;
       font-size: 14px;
     }
+
     .divider::before, .divider::after {
       content: "";
       flex: 1;
@@ -354,6 +359,8 @@
       background: #ddd;
       margin: 0 10px;
     }
+
+    /* Password toggle eye icon */
     .toggle-password {
       position: absolute;
       right: 10px;
@@ -362,61 +369,7 @@
       color: #8c7569;
       z-index: 2;
     }
-    .forgot-password-modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.7);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-    }
-    .forgot-password-container {
-      background: white;
-      padding: 30px;
-      border-radius: 10px;
-      max-width: 500px;
-      width: 90%;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-      position: relative;
-    }
-    .forgot-password-close {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      cursor: pointer;
-      font-size: 20px;
-      color: #666;
-    }
-    .forgot-password-title {
-      font-size: 22px;
-      margin-bottom: 20px;
-      color: #55311c;
-    }
-    .forgot-password-desc {
-      margin-bottom: 20px;
-      color: #666;
-    }
-    .success-message {
-      color: #2ecc71;
-      display: none;
-      margin-top: 10px;
-    }
-    .spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255,255,255,.3);
-      border-radius: 50%;
-      border-top-color: #fff;
-      animation: spin 1s ease-in-out infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+
     @media (max-width: 750px) {
       .modal-container {
         width: 90%;
@@ -427,57 +380,105 @@
       .modal-left {
         padding: 40px 20px 20px;
       }
-      .premium-glow {
-        width: 80px;
-        height: 80px;
-      }
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .social-buttons {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 1rem;
+    }
+
+    .social-button {
+      background-color: #f1f1f1;
+      border: none;
+      border-radius: 6px;
+      padding: 0.6em 1.2em;
+      font-size: 1em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      transition: background-color 0.2s ease;
+    }
+
+    .social-button:hover {
+      background-color: #ddd;
+    }
+
+    .social-button i {
+      font-size: 1.2em;
     }
   </style>
 </head>
 <body>
-  <div class="premium-glow"></div>
+  <!-- Scroll-down prompt and container -->
   <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
 
-  <!-- Main Modal -->
-  <div class="modal" id="mainModal">
-    <div class="modal-container" id="modalContainer">
+  <!-- Modal UI -->
+  <div class="modal">
+    <div class="modal-container">
       <div class="modal-left">
+        <!-- Login form -->
         <div class="form-login active">
           <h1 class="modal-title">Welcome to AutoPas24</h1>
           <p class="modal-desc">Login to control your smart gate access.</p>
+          
           <div class="input-block">
             <label for="email" class="input-label">Email</label>
             <input type="email" id="email" placeholder="Enter your email" required>
           </div>
           <div id="email-error" class="error-message">Please enter a valid email</div>
+          
           <div class="input-block">
             <label for="password" class="input-label">Password</label>
             <input type="password" id="password" placeholder="Enter your password" required>
             <i class="fas fa-eye toggle-password" data-target="password"></i>
           </div>
           <div id="password-error" class="error-message">Password must be at least 8 characters</div>
+          
           <div class="modal-buttons">
             <label class="remember-me">
               <input type="checkbox" id="rememberMe"> Remember me
             </label>
-            <a href="#" class="forgot-password" id="forgotPasswordLink">Forgot Password?</a>
+            <a href="#" class="forgot-password">Forgot Password?</a>
           </div>
-          <button class="input-button" id="loginBtn" type="button">
+          
+          <button class="input-button" id="loginBtn">
             <span id="loginText">Login</span>
             <span id="loginSpinner" class="spinner" style="display:none;"></span>
           </button>
+          
           <div class="divider">OR</div>
-          <p class="sign-up">Don't have an account? <a href="#" id="toSignup">Sign up now</a></p>
+          <p class="sign-up">Don't have an account? <a onclick="switchToSignup()">Sign up now</a></p>
         </div>
+
+        <!-- Sign-up form -->
         <div class="form-signup">
           <h1 class="modal-title">Create Account</h1>
           <p class="modal-desc">Join AutoPas24 and manage your gate from anywhere.</p>
+          
           <div class="input-block">
             <label for="signupEmail" class="input-label">Email</label>
             <input type="email" id="signupEmail" placeholder="Enter your email" required>
           </div>
           <div id="signup-email-error" class="error-message">Please enter a valid email</div>
+          
           <div class="input-block">
             <label for="signupPassword" class="input-label">Password</label>
             <input type="password" id="signupPassword" placeholder="Create a password" required>
@@ -487,123 +488,62 @@
             </div>
           </div>
           <div id="signup-password-error" class="error-message">Password must be at least 8 characters with uppercase, lowercase and number</div>
+          
           <div class="input-block">
             <label for="confirmPassword" class="input-label">Confirm Password</label>
             <input type="password" id="confirmPassword" placeholder="Confirm password" required>
             <i class="fas fa-eye toggle-password" data-target="confirmPassword"></i>
           </div>
           <div id="confirm-password-error" class="error-message">Passwords do not match</div>
-          <button class="input-button" id="signupBtn" type="button">
+          
+          <button class="input-button" id="signupBtn">
             <span id="signupText">Sign Up</span>
             <span id="signupSpinner" class="spinner" style="display:none;"></span>
           </button>
+          
           <div class="divider">OR</div>
+          
           <div class="social-buttons">
-            <button class="social-button" id="googleSignupBtn" type="button">
+            <button class="social-button" id="googleSignupBtn">
               <i class="fab fa-google"></i> Google
             </button>
-            <button class="social-button" id="githubSignupBtn" type="button">
-              <i class="fab fa-github"></i> GitHub
+            <button class="social-button" id="facebookSignupBtn">
+              <i class="fab fa-facebook-f"></i> Facebook
             </button>
           </div>
-          <p class="sign-up">Already have an account? <a href="#" id="toLogin">Login now</a></p>
+          
+          <p class="sign-up">Already have an account? <a onclick="switchToLogin()">Login now</a></p>
         </div>
       </div>
+
       <div class="modal-right">
         <img src="https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?auto=format&fit=crop&w=1000&q=80" alt="Smart gate system" />
       </div>
-      <button class="icon-button close-button" type="button" id="closeModalBtn">
+      <button class="icon-button close-button" onclick="closeModal()">
         <i class="fas fa-times"></i>
       </button>
     </div>
-    <button class="modal-button" type="button" id="openModalBtn">Click here to login</button>
+    <button class="modal-button" onclick="openModal()">Click here to login</button>
   </div>
 
-  <!-- Forgot Password Modal -->
-  <div class="forgot-password-modal" id="forgotPasswordModal">
-    <div class="forgot-password-container">
-      <span class="forgot-password-close" id="forgotPasswordClose">&times;</span>
-      <h2 class="forgot-password-title">Reset Password</h2>
-      <p class="forgot-password-desc">Enter your email address and we'll send you a link to reset your password.</p>
-      <div class="input-block">
-        <label for="forgotEmail" class="input-label">Email</label>
-        <input type="email" id="forgotEmail" placeholder="Enter your email" required>
-      </div>
-      <div id="forgot-email-error" class="error-message"></div>
-      <div id="forgot-success-message" class="success-message"></div>
-      <button class="input-button" id="sendResetLinkBtn" type="button">
-        <span id="resetLinkText">Send Reset Link</span>
-        <span id="resetLinkSpinner" class="spinner" style="display:none;"></span>
-      </button>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Initialize Supabase with your project credentials
-    const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // Utility functions
-    function validateEmail(email) {
-      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return re.test(email);
-    }
-
-    function validatePassword(password) {
-      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-      return re.test(password);
-    }
-
-    function showError(elementId, message) {
-      const element = document.getElementById(elementId);
-      element.textContent = message;
-      element.classList.add('show');
-    }
-
-    function hideError(elementId) {
-      document.getElementById(elementId).classList.remove('show');
-    }
-
-    // Handle OAuth redirect when page loads
-    document.addEventListener('DOMContentLoaded', async () => {
-      // Check for OAuth callback in URL hash
-      const hash = window.location.hash;
-      if (hash.includes('access_token')) {
-        try {
-          // Extract tokens from URL hash
-          const params = new URLSearchParams(hash.substring(1));
-          const access_token = params.get('access_token');
-          const refresh_token = params.get('refresh_token');
-          
-          // Set session with the tokens
-          const { data, error } = await supabase.auth.setSession({
-            access_token,
-            refresh_token
-          });
-          
-          if (error) throw error;
-          
-          // Store tokens
-          localStorage.setItem('sb-access-token', access_token);
-          localStorage.setItem('sb-refresh-token', refresh_token);
-          
-          // Clean up URL
-          window.history.replaceState({}, document.title, window.location.pathname);
-          
-          // Redirect to main page
-          window.location.href = 'main.html';
-        } catch (error) {
-          console.error('OAuth callback error:', error);
-          showError('password-error', 'Login failed. Please try again.');
-        }
-      }
-    });
-
-    // Setup password toggles
+    // Configuration - Replace these with your actual values
+    const SUPABASE_URL = 'https://eyrqbzqtllcoinskdafl.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
+    
+    // Initialize Supabase
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // DOM Elements
+    const modal = document.querySelector('.modal');
+    const modalButton = document.querySelector('.modal-button');
+    const closeButton = document.querySelector('.close-button');
+    const formLogin = document.querySelector('.form-login');
+    const formSignup = document.querySelector('.form-signup');
+    
+    // Password toggle functionality
     document.querySelectorAll('.toggle-password').forEach(icon => {
-      icon.onclick = function() {
+      icon.addEventListener('click', () => {
         const input = document.getElementById(icon.dataset.target);
         if (input.type === 'password') {
           input.type = 'text';
@@ -614,273 +554,278 @@
           icon.classList.remove('fa-eye-slash');
           icon.classList.add('fa-eye');
         }
-      };
+      });
     });
-
-    // Modal logic
-    const modal = document.getElementById('mainModal');
-    const modalContainer = document.getElementById('modalContainer');
-    const openModalBtn = document.getElementById('openModalBtn');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const formLogin = document.querySelector('.form-login');
-    const formSignup = document.querySelector('.form-signup');
-    const toSignup = document.getElementById('toSignup');
-    const toLogin = document.getElementById('toLogin');
-
+    
+    // Password strength calculator
+    function calculatePasswordStrength(password) {
+      let strength = 0;
+      
+      if (password.length >= 8) strength += 1;
+      if (password.length >= 12) strength += 1;
+      if (/[A-Z]/.test(password)) strength += 1;
+      if (/[a-z]/.test(password)) strength += 1;
+      if (/[0-9]/.test(password)) strength += 1;
+      if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+      
+      return Math.min(strength, 5) / 5;
+    }
+    
+    // Update password strength meter
+    document.getElementById('signupPassword').addEventListener('input', function(e) {
+      const strength = calculatePasswordStrength(e.target.value);
+      const bar = document.getElementById('passwordStrengthBar');
+      
+      bar.style.width = `${strength * 100}%`;
+      
+      if (strength < 0.3) {
+        bar.style.backgroundColor = '#e74c3c';
+      } else if (strength < 0.6) {
+        bar.style.backgroundColor = '#f39c12';
+      } else {
+        bar.style.backgroundColor = '#2ecc71';
+      }
+    });
+    
+    // Form validation functions
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+    
+    function validatePassword(password) {
+      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      return re.test(password);
+    }
+    
+    // Error display functions
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.add('show');
+    }
+    
+    function hideError(elementId) {
+      document.getElementById(elementId).classList.remove('show');
+    }
+    
+    // Modal control functions
     function openModal() {
       modal.classList.add('is-open');
-      setTimeout(() => {
-        modalContainer.style.opacity = 1;
-        modalContainer.style.pointerEvents = 'auto';
-        document.querySelector('.form-login input[type="email"]').focus();
-      }, 50);
     }
-
+    
     function closeModal() {
       modal.classList.remove('is-open');
-      setTimeout(() => {
-        modalContainer.style.opacity = 0;
-        modalContainer.style.pointerEvents = 'none';
-      }, 300);
     }
-
+    
     function switchToSignup() {
       formLogin.classList.remove('active');
       formSignup.classList.add('active');
-      document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+      document.querySelectorAll('.error-message').forEach(el => {
+        el.classList.remove('show');
+      });
     }
-
+    
     function switchToLogin() {
       formSignup.classList.remove('active');
       formLogin.classList.add('active');
-      document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+      document.querySelectorAll('.error-message').forEach(el => {
+        el.classList.remove('show');
+      });
     }
-
-    openModalBtn.addEventListener('click', openModal);
-    closeModalBtn.addEventListener('click', closeModal);
-    toSignup.addEventListener('click', function(e){ e.preventDefault(); switchToSignup(); });
-    toLogin.addEventListener('click', function(e){ e.preventDefault(); switchToLogin(); });
+    
+    // Event listeners for modal
+    modalButton.addEventListener('click', openModal);
+    closeButton.addEventListener('click', closeModal);
+    
+    // Close modal when clicking outside
     modal.addEventListener('click', function(e) {
-      if (e.target === modal) closeModal();
+      if (e.target === modal) {
+        closeModal();
+      }
     });
-
-    // Password strength indicator
-    document.getElementById('signupPassword').addEventListener('input', function(e) {
-      let strength = 0;
-      const pwd = e.target.value;
-      if (pwd.length >= 8) strength += 1;
-      if (pwd.length >= 12) strength += 1;
-      if (/[A-Z]/.test(pwd)) strength += 1;
-      if (/[a-z]/.test(pwd)) strength += 1;
-      if (/[0-9]/.test(pwd)) strength += 1;
-      if (/[^A-Za-z0-9]/.test(pwd)) strength += 1;
-      strength = Math.min(strength, 5) / 5;
-      const bar = document.getElementById('passwordStrengthBar');
-      bar.style.width = `${strength * 100}%`;
-      if (strength < 0.3) bar.style.backgroundColor = '#e74c3c';
-      else if (strength < 0.6) bar.style.backgroundColor = '#f39c12';
-      else bar.style.backgroundColor = '#2ecc71';
-    });
-
-    // Login handler
-    document.getElementById('loginBtn').addEventListener('click', async () => {
+    
+    // Login function
+    document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      const remember = document.getElementById('rememberMe').checked;
+      const rememberMe = document.getElementById('rememberMe').checked;
       
+      // Validate inputs
       let isValid = true;
+      
       if (!validateEmail(email)) {
         showError('email-error', 'Please enter a valid email');
         isValid = false;
-      } else hideError('email-error');
+      } else {
+        hideError('email-error');
+      }
       
       if (password.length < 8) {
         showError('password-error', 'Password must be at least 8 characters');
         isValid = false;
-      } else hideError('password-error');
+      } else {
+        hideError('password-error');
+      }
       
       if (!isValid) return;
-
+      
+      // Show loading state
+      const loginBtn = document.getElementById('loginBtn');
+      const loginText = document.getElementById('loginText');
+      const loginSpinner = document.getElementById('loginSpinner');
+      
+      loginBtn.disabled = true;
+      loginText.textContent = 'Logging in...';
+      loginSpinner.style.display = 'inline-block';
+      
       try {
-        const loginBtn = document.getElementById('loginBtn');
-        const loginText = document.getElementById('loginText');
-        const loginSpinner = document.getElementById('loginSpinner');
+        // Sign in with Supabase
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
         
-        loginBtn.disabled = true;
-        loginText.textContent = 'Logging in...';
-        loginSpinner.style.display = 'inline-block';
-        
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         
-        // Store token based on remember preference
-        if (remember) {
-          localStorage.setItem('sb-access-token', data.session.access_token);
-          localStorage.setItem('sb-refresh-token', data.session.refresh_token);
-        } else {
-          sessionStorage.setItem('sb-access-token', data.session.access_token);
-          sessionStorage.setItem('sb-refresh-token', data.session.refresh_token);
-        }
+        // Redirect to dashboard
+        window.location.href = "/dashboard.html";
         
-        window.location.href = 'main.html';
       } catch (error) {
-        showError('password-error', error.message);
+        console.error('Login error:', error);
+        showError('password-error', error.message || 'Login failed. Please try again.');
       } finally {
-        const loginBtn = document.getElementById('loginBtn');
-        if (loginBtn) {
-          loginBtn.disabled = false;
-          document.getElementById('loginText').textContent = 'Login';
-          document.getElementById('loginSpinner').style.display = 'none';
-        }
+        // Reset button state
+        loginBtn.disabled = false;
+        loginText.textContent = 'Login';
+        loginSpinner.style.display = 'none';
       }
     });
-
-    // Signup handler
-    document.getElementById('signupBtn').addEventListener('click', async () => {
+    
+    // Signup function
+    document.getElementById('signupBtn').addEventListener('click', async function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
       const confirmPassword = document.getElementById('confirmPassword').value;
       
+      // Validate inputs
       let isValid = true;
+      
       if (!validateEmail(email)) {
         showError('signup-email-error', 'Please enter a valid email');
         isValid = false;
-      } else hideError('signup-email-error');
+      } else {
+        hideError('signup-email-error');
+      }
       
       if (!validatePassword(password)) {
         showError('signup-password-error', 'Password must be at least 8 characters with uppercase, lowercase and number');
         isValid = false;
-      } else hideError('signup-password-error');
+      } else {
+        hideError('signup-password-error');
+      }
       
       if (password !== confirmPassword) {
         showError('confirm-password-error', 'Passwords do not match');
         isValid = false;
-      } else hideError('confirm-password-error');
+      } else {
+        hideError('confirm-password-error');
+      }
       
       if (!isValid) return;
-
+      
+      // Show loading state
+      const signupBtn = document.getElementById('signupBtn');
+      const signupText = document.getElementById('signupText');
+      const signupSpinner = document.getElementById('signupSpinner');
+      
+      signupBtn.disabled = true;
+      signupText.textContent = 'Creating account...';
+      signupSpinner.style.display = 'inline-block';
+      
       try {
-        const signupBtn = document.getElementById('signupBtn');
-        const signupText = document.getElementById('signupText');
-        const signupSpinner = document.getElementById('signupSpinner');
+        // Sign up with Supabase
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + '/verify.html'
+          }
+        });
         
-        signupBtn.disabled = true;
-        signupText.textContent = 'Creating account...';
-        signupSpinner.style.display = 'inline-block';
-        
-        const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
         
-        alert('Account created! Please check your email for verification.');
-        switchToLogin();
-      } catch (error) {
-        showError('signup-email-error', error.message);
-      } finally {
-        const signupBtn = document.getElementById('signupBtn');
-        if (signupBtn) {
-          signupBtn.disabled = false;
-          document.getElementById('signupText').textContent = 'Sign Up';
-          document.getElementById('signupSpinner').style.display = 'none';
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+          throw new Error('User already registered');
         }
-      }
-    });
-
-    // Social login handlers
-    async function handleGoogleLogin() {
-      try {
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: window.location.href,
-            queryParams: {
-              access_type: 'offline',
-              prompt: 'consent'
-            }
-          }
-        });
-        if (error) throw error;
-      } catch (error) {
-        console.error('Google login error:', error);
-        showError('password-error', 'Google login failed. Please try again.');
-      }
-    }
-
-    async function handleGithubLogin() {
-      try {
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: 'github',
-          options: {
-            redirectTo: window.location.href,
-            scopes: 'read:user'
-          }
-        });
-        if (error) throw error;
-      } catch (error) {
-        console.error('GitHub login error:', error);
-        showError('password-error', 'GitHub login failed. Please try again.');
-      }
-    }
-
-    document.getElementById('googleSignupBtn').addEventListener('click', async (e) => {
-      e.preventDefault();
-      await handleGoogleLogin();
-    });
-
-    document.getElementById('githubSignupBtn').addEventListener('click', async (e) => {
-      e.preventDefault();
-      await handleGithubLogin();
-    });
-
-    // Forgot password modal
-    const forgotPasswordModal = document.getElementById('forgotPasswordModal');
-    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
-    const forgotPasswordClose = document.getElementById('forgotPasswordClose');
-    const sendResetLinkBtn = document.getElementById('sendResetLinkBtn');
-    
-    forgotPasswordLink.addEventListener('click', function(e) {
-      e.preventDefault();
-      forgotPasswordModal.style.display = 'flex';
-      document.getElementById('forgotEmail').value = document.getElementById('email').value || '';
-    });
-    
-    forgotPasswordClose.addEventListener('click', function(){ 
-      forgotPasswordModal.style.display = 'none';
-    });
-    
-    forgotPasswordModal.addEventListener('click', function(e) {
-      if (e.target === forgotPasswordModal) forgotPasswordModal.style.display = 'none';
-    });
-    
-    sendResetLinkBtn.addEventListener('click', async function() {
-      const email = document.getElementById('forgotEmail').value.trim();
-      
-      if (!validateEmail(email)) {
-        showError('forgot-email-error', 'Please enter a valid email');
-        return;
-      }
-      
-      const resetLinkText = document.getElementById('resetLinkText');
-      const resetLinkSpinner = document.getElementById('resetLinkSpinner');
-      sendResetLinkBtn.disabled = true;
-      resetLinkText.textContent = 'Sending...';
-      resetLinkSpinner.style.display = 'inline-block';
-      
-      try {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + '/index.html'
-        });
         
-        if (error) throw error;
+        alert('Account created! Please check your email to verify your account.');
+        switchToLogin();
         
-        document.getElementById('forgot-email-error').classList.remove('show');
-        document.getElementById('forgot-success-message').textContent = 'Password reset link sent! Check your email.';
-        document.getElementById('forgot-success-message').style.display = 'block';
       } catch (error) {
-        showError('forgot-email-error', error.message);
+        console.error('Signup error:', error);
+        const errorMsg = error.message.includes('already registered') 
+          ? 'This email is already registered. Please login instead.' 
+          : error.message || 'Signup failed. Please try again.';
+        showError('signup-email-error', errorMsg);
       } finally {
-        resetLinkText.textContent = 'Send Reset Link';
-        resetLinkSpinner.style.display = 'none';
-        sendResetLinkBtn.disabled = false;
+        // Reset button state
+        signupBtn.disabled = false;
+        signupText.textContent = 'Sign Up';
+        signupSpinner.style.display = 'none';
+      }
+    });
+    
+    // Social login function
+    async function handleSocialLogin(provider) {
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: provider,
+          options: {
+            redirectTo: window.location.origin + '/dashboard.html'
+          }
+        });
+        
+        if (error) throw error;
+        
+      } catch (error) {
+        console.error(`${provider} login error:`, error);
+        alert(`Failed to login with ${provider}: ${error.message}`);
+      }
+    }
+    
+    // Add event listeners for social buttons
+    document.getElementById('googleLoginBtn')?.addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('facebookLoginBtn')?.addEventListener('click', () => handleSocialLogin('facebook'));
+    document.getElementById('googleSignupBtn')?.addEventListener('click', () => handleSocialLogin('google'));
+    document.getElementById('facebookSignupBtn')?.addEventListener('click', () => handleSocialLogin('facebook'));
+    
+    // Check for existing session on page load
+    async function checkAuthStatus() {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        
+        if (session) {
+          console.log('User is logged in:', session.user);
+          window.location.href = "/dashboard.html";
+        }
+      } catch (error) {
+        console.error('Session check error:', error);
+      }
+    }
+    
+    // Initialize auth check
+    checkAuthStatus();
+    
+    // Listen for auth state changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      console.log('Auth state changed:', event, session);
+      
+      if (event === 'SIGNED_IN') {
+        console.log('User signed in:', session.user);
+        window.location.href = "main.html";
+      } else if (event === 'SIGNED_OUT') {
+        console.log('User signed out');
       }
     });
   </script>
