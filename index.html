@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>AutoPas24 - Login & Reset Password</title>
-  <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     body {
@@ -362,34 +362,6 @@
       color: #8c7569;
       z-index: 2;
     }
-    @media (max-width: 750px) {
-      .modal-container {
-        width: 90%;
-      }
-      .modal-right {
-        display: none;
-      }
-      .modal-left {
-        padding: 40px 20px 20px;
-      }
-      .premium-glow {
-        width: 80px;
-        height: 80px;
-      }
-    }
-    .spinner {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255,255,255,.3);
-      border-radius: 50%;
-      border-top-color: #fff;
-      animation: spin 1s ease-in-out infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    /* Forgot Password Modal */
     .forgot-password-modal {
       display: none;
       position: fixed;
@@ -433,12 +405,40 @@
       display: none;
       margin-top: 10px;
     }
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 750px) {
+      .modal-container {
+        width: 90%;
+      }
+      .modal-right {
+        display: none;
+      }
+      .modal-left {
+        padding: 40px 20px 20px;
+      }
+      .premium-glow {
+        width: 80px;
+        height: 80px;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="premium-glow"></div>
   <div class="scroll-down">WELCOME TO AUTOPAS24</div>
   <div class="container"></div>
+
   <!-- Main Modal -->
   <div class="modal" id="mainModal">
     <div class="modal-container" id="modalContainer">
@@ -518,6 +518,7 @@
     </div>
     <button class="modal-button" type="button" id="openModalBtn">Click here to login</button>
   </div>
+
   <!-- Forgot Password Modal -->
   <div class="forgot-password-modal" id="forgotPasswordModal">
     <div class="forgot-password-container">
@@ -536,32 +537,44 @@
       </button>
     </div>
   </div>
-  <!-- Supabase JS Client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    // Supabase config
-    const supabaseUrl = 'https://eyrqbzqtllcoinskdafl.supabase.co';
-    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0';
-    const supabase = window.supabase = window.supabase || supabase.createClient(supabaseUrl, supabaseKey);
 
-    // Setup password toggles for all dynamic content
-    function setupPasswordToggles() {
-      document.querySelectorAll('.toggle-password').forEach(icon => {
-        icon.onclick = function() {
-          const input = document.getElementById(icon.dataset.target);
-          if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
-          } else {
-            input.type = 'password';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
-          }
-        };
-      });
+  <script>
+    // Utility functions
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
     }
-    document.addEventListener('DOMContentLoaded', setupPasswordToggles);
+
+    function validatePassword(password) {
+      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+      return re.test(password);
+    }
+
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.add('show');
+    }
+
+    function hideError(elementId) {
+      document.getElementById(elementId).classList.remove('show');
+    }
+
+    // Setup password toggles
+    document.querySelectorAll('.toggle-password').forEach(icon => {
+      icon.onclick = function() {
+        const input = document.getElementById(icon.dataset.target);
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.remove('fa-eye');
+          icon.classList.add('fa-eye-slash');
+        } else {
+          input.type = 'password';
+          icon.classList.remove('fa-eye-slash');
+          icon.classList.add('fa-eye');
+        }
+      };
+    });
 
     // Modal logic
     const modal = document.getElementById('mainModal');
@@ -581,6 +594,7 @@
         document.querySelector('.form-login input[type="email"]').focus();
       }, 50);
     }
+
     function closeModal() {
       modal.classList.remove('is-open');
       setTimeout(() => {
@@ -593,14 +607,14 @@
       formLogin.classList.remove('active');
       formSignup.classList.add('active');
       document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
-      setupPasswordToggles();
     }
+
     function switchToLogin() {
       formSignup.classList.remove('active');
       formLogin.classList.add('active');
       document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
-      setupPasswordToggles();
     }
+
     openModalBtn.addEventListener('click', openModal);
     closeModalBtn.addEventListener('click', closeModal);
     toSignup.addEventListener('click', function(e){ e.preventDefault(); switchToSignup(); });
@@ -627,361 +641,188 @@
       else bar.style.backgroundColor = '#2ecc71';
     });
 
-    // Utility functions
-    function validateEmail(email) {
-      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return re.test(email);
-    }
-    function validatePassword(password) {
-      const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-      return re.test(password);
-    }
-    function showError(elementId, message) {
-      const element = document.getElementById(elementId);
-      element.textContent = message;
-      element.classList.add('show');
-    }
-    function hideError(elementId) {
-      document.getElementById(elementId).classList.remove('show');
-    }
-
-    // Auth logic
-    function redirectToMain() {
-      window.location.href = 'main.html';
-    }
-    async function checkAuthStatus() {
+    // API functions
+    async function makeRequest(url, method, body) {
       try {
-        const storedSession = localStorage.getItem('supabase_session') || sessionStorage.getItem('supabase_session');
-        if (storedSession) {
-          const { data, error } = await supabase.auth.setSession(JSON.parse(storedSession));
-          if (!error && data.session) redirectToMain();
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Request failed');
         }
+        
+        return await response.json();
       } catch (error) {
-        localStorage.removeItem('supabase_session');
-        sessionStorage.removeItem('supabase_session');
+        console.error('API Error:', error);
+        throw error;
       }
     }
-    checkAuthStatus();
 
+    // Auth functions
+    async function handleLogin(email, password, remember) {
+      try {
+        const loginBtn = document.getElementById('loginBtn');
+        const loginText = document.getElementById('loginText');
+        const loginSpinner = document.getElementById('loginSpinner');
+        
+        loginBtn.disabled = true;
+        loginText.textContent = 'Logging in...';
+        loginSpinner.style.display = 'inline-block';
+        
+        const { access_token } = await makeRequest('/api/login', 'POST', { email, password });
+        
+        if (remember) {
+          localStorage.setItem('auth_token', access_token);
+        } else {
+          sessionStorage.setItem('auth_token', access_token);
+        }
+        
+        window.location.href = '/dashboard';
+      } catch (error) {
+        showError('password-error', error.message);
+      } finally {
+        const loginBtn = document.getElementById('loginBtn');
+        if (loginBtn) {
+          loginBtn.disabled = false;
+          document.getElementById('loginText').textContent = 'Login';
+          document.getElementById('loginSpinner').style.display = 'none';
+        }
+      }
+    }
+
+    async function handleSignup(email, password) {
+      try {
+        const signupBtn = document.getElementById('signupBtn');
+        const signupText = document.getElementById('signupText');
+        const signupSpinner = document.getElementById('signupSpinner');
+        
+        signupBtn.disabled = true;
+        signupText.textContent = 'Creating account...';
+        signupSpinner.style.display = 'inline-block';
+        
+        await makeRequest('/api/signup', 'POST', { email, password });
+        
+        alert('Account created! Please check your email for verification.');
+        switchToLogin();
+      } catch (error) {
+        showError('signup-email-error', error.message);
+      } finally {
+        const signupBtn = document.getElementById('signupBtn');
+        if (signupBtn) {
+          signupBtn.disabled = false;
+          document.getElementById('signupText').textContent = 'Sign Up';
+          document.getElementById('signupSpinner').style.display = 'none';
+        }
+      }
+    }
+
+    // Event listeners
     document.getElementById('loginBtn').addEventListener('click', async function() {
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
+      const remember = document.getElementById('rememberMe').checked;
+      
       let isValid = true;
       if (!validateEmail(email)) {
         showError('email-error', 'Please enter a valid email');
         isValid = false;
       } else hideError('email-error');
+      
       if (password.length < 8) {
         showError('password-error', 'Password must be at least 8 characters');
         isValid = false;
       } else hideError('password-error');
-      if (!isValid) return;
-      const loginBtn = document.getElementById('loginBtn');
-      const loginText = document.getElementById('loginText');
-      const loginSpinner = document.getElementById('loginSpinner');
-      loginBtn.disabled = true;
-      loginText.textContent = 'Logging in...';
-      loginSpinner.style.display = 'inline-block';
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-        if (error) throw error;
-        if (document.getElementById('rememberMe').checked) {
-          localStorage.setItem('supabase_session', JSON.stringify(data.session));
-        } else {
-          sessionStorage.setItem('supabase_session', JSON.stringify(data.session));
-        }
-        redirectToMain();
-      } catch (error) {
-        showError('password-error', error.message || 'Login failed. Please try again.');
-      } finally {
-        loginBtn.disabled = false;
-        loginText.textContent = 'Login';
-        loginSpinner.style.display = 'none';
-      }
+      
+      if (isValid) await handleLogin(email, password, remember);
     });
 
     document.getElementById('signupBtn').addEventListener('click', async function() {
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
       const confirmPassword = document.getElementById('confirmPassword').value;
+      
       let isValid = true;
       if (!validateEmail(email)) {
         showError('signup-email-error', 'Please enter a valid email');
         isValid = false;
       } else hideError('signup-email-error');
+      
       if (!validatePassword(password)) {
         showError('signup-password-error', 'Password must be at least 8 characters with uppercase, lowercase and number');
         isValid = false;
       } else hideError('signup-password-error');
+      
       if (password !== confirmPassword) {
         showError('confirm-password-error', 'Passwords do not match');
         isValid = false;
       } else hideError('confirm-password-error');
-      if (!isValid) return;
-      const signupBtn = document.getElementById('signupBtn');
-      const signupText = document.getElementById('signupText');
-      const signupSpinner = document.getElementById('signupSpinner');
-      signupBtn.disabled = true;
-      signupText.textContent = 'Creating account...';
-      signupSpinner.style.display = 'inline-block';
-      try {
-        const { data, error } = await supabase.auth.signUp({
-          email: email,
-          password: password,
-          options: {
-            data: {
-              signup_date: new Date().toISOString()
-            }
-          }
-        });
-        if (error) throw error;
-        if (data.user?.identities?.length === 0) {
-          alert('Confirmation email sent! Please check your inbox.');
-          switchToLogin();
-        } else {
-          const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
-            email: email,
-            password: password
-          });
-          if (loginError) throw loginError;
-          localStorage.setItem('supabase_session', JSON.stringify(loginData.session));
-          redirectToMain();
-        }
-      } catch (error) {
-        showError('signup-email-error', error.message || 'Signup failed. Please try again.');
-      } finally {
-        signupBtn.disabled = false;
-        signupText.textContent = 'Sign Up';
-        signupSpinner.style.display = 'none';
-      }
+      
+      if (isValid) await handleSignup(email, password);
     });
-
-   // Social login - merged and optimized version
-async function handleSocialLogin(provider) {
-  try {
-    // Show loading state
-    const btn = document.getElementById(`${provider}SignupBtn`);
-    const originalText = btn.innerHTML;
-    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Connecting...`;
-    btn.disabled = true;
-
-    const options = {
-      provider: provider,
-      options: {
-        redirectTo: window.location.origin + '/main.html'
-      }
-    };
-
-    // Add provider-specific options
-    if (provider === 'google') {
-      options.options.queryParams = {
-        access_type: 'offline',
-        prompt: 'consent'
-      };
-    } else if (provider === 'github') {
-      options.options.scopes = 'read:user';
-    }
-
-    const { data, error } = await supabase.auth.signInWithOAuth(options);
-    
-    if (error) throw error;
-
-  } catch (error) {
-    console.error(`Social login error:`, error);
-    alert(`Failed to login with ${provider}: ${error.message}`);
-  } finally {
-    // Reset button state if still on page
-    const btn = document.getElementById(`${provider}SignupBtn`);
-    if (btn) {
-      btn.innerHTML = originalText;
-      btn.disabled = false;
-    }
-  }
-}
-
-// Set up social login buttons
-document.getElementById('googleSignupBtn').addEventListener('click', (e) => {
-  e.preventDefault();
-  handleSocialLogin('google');
-});
-
-document.getElementById('githubSignupBtn').addEventListener('click', (e) => {
-  e.preventDefault();
-  handleSocialLogin('github');
-});
-
 
     // Forgot password modal
     const forgotPasswordModal = document.getElementById('forgotPasswordModal');
     const forgotPasswordLink = document.getElementById('forgotPasswordLink');
     const forgotPasswordClose = document.getElementById('forgotPasswordClose');
     const sendResetLinkBtn = document.getElementById('sendResetLinkBtn');
+    
     forgotPasswordLink.addEventListener('click', function(e) {
       e.preventDefault();
       forgotPasswordModal.style.display = 'flex';
       document.getElementById('forgotEmail').value = document.getElementById('email').value || '';
     });
-    forgotPasswordClose.addEventListener('click', function(){ forgotPasswordModal.style.display = 'none'; });
+    
+    forgotPasswordClose.addEventListener('click', function(){ 
+      forgotPasswordModal.style.display = 'none';
+    });
+    
     forgotPasswordModal.addEventListener('click', function(e) {
       if (e.target === forgotPasswordModal) forgotPasswordModal.style.display = 'none';
     });
+    
     sendResetLinkBtn.addEventListener('click', async function() {
       const email = document.getElementById('forgotEmail').value.trim();
+      
       if (!validateEmail(email)) {
         showError('forgot-email-error', 'Please enter a valid email');
         return;
       }
+      
       const resetLinkText = document.getElementById('resetLinkText');
       const resetLinkSpinner = document.getElementById('resetLinkSpinner');
       sendResetLinkBtn.disabled = true;
       resetLinkText.textContent = 'Sending...';
       resetLinkSpinner.style.display = 'inline-block';
+      
       try {
-        const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + window.location.pathname + '#reset-password'
-        });
-        if (error) throw error;
+        await makeRequest('/api/forgot-password', 'POST', { email });
+        
         document.getElementById('forgot-email-error').classList.remove('show');
         document.getElementById('forgot-success-message').textContent = 'Password reset link sent! Check your email.';
         document.getElementById('forgot-success-message').style.display = 'block';
-        setTimeout(() => {
-          resetLinkText.textContent = 'Send Reset Link';
-          resetLinkSpinner.style.display = 'none';
-          sendResetLinkBtn.disabled = false;
-        }, 2000);
       } catch (error) {
-        showError('forgot-email-error', error.message || 'Failed to send reset email');
+        showError('forgot-email-error', error.message);
+      } finally {
         resetLinkText.textContent = 'Send Reset Link';
         resetLinkSpinner.style.display = 'none';
         sendResetLinkBtn.disabled = false;
       }
     });
 
-    // Password reset overlay (hash-based)
-    function setupResetOverlay() {
-      const overlay = document.createElement('div');
-      overlay.style.display = 'none';
-      overlay.style.position = 'fixed';
-      overlay.style.top = 0;
-      overlay.style.left = 0;
-      overlay.style.width = '100vw';
-      overlay.style.height = '100vh';
-      overlay.style.background = 'rgba(246,190,68,0.13)';
-      overlay.style.zIndex = '9999';
-      overlay.style.alignItems = 'center';
-      overlay.style.justifyContent = 'center';
-      overlay.innerHTML = `
-        <div class="forgot-password-container" style="max-width:390px;">
-          <h2 class="forgot-password-title">Reset Password</h2>
-          <p class="forgot-password-desc">Set a new password for your AutoPas24 account.</p>
-          <form id="resetForm" autocomplete="off">
-            <div class="input-block">
-              <label for="newPassword">New Password</label>
-              <input type="password" id="newPassword" placeholder="Enter new password" required autocomplete="new-password">
-              <i class="fas fa-eye toggle-password" data-target="newPassword"></i>
-            </div>
-            <div class="input-block">
-              <label for="confirmPasswordReset">Confirm New Password</label>
-              <input type="password" id="confirmPasswordReset" placeholder="Confirm new password" required autocomplete="new-password">
-              <i class="fas fa-eye toggle-password" data-target="confirmPasswordReset"></i>
-            </div>
-            <div id="reset-error" class="error-message"></div>
-            <div id="reset-success" class="success-message" style="display:none;"></div>
-            <button class="input-button" id="resetBtn" type="submit" style="margin-top:10px;">
-              <span id="resetBtnText">Set New Password</span>
-              <span id="resetSpinner" class="spinner" style="display:none;"></span>
-            </button>
-          </form>
-        </div>
-      `;
-      document.body.appendChild(overlay);
+    // Social login buttons
+    document.getElementById('googleSignupBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = '/api/auth/google';
+    });
 
-      function showOverlay() { overlay.style.display = 'flex'; }
-      function hideOverlay() { overlay.style.display = 'none'; }
-
-      // Password toggle for reset form
-      function setupResetToggles() {
-        overlay.querySelectorAll('.toggle-password').forEach(icon => {
-          icon.onclick = function() {
-            const input = document.getElementById(icon.dataset.target);
-            if (input.type === 'password') {
-              input.type = 'text';
-              icon.classList.remove('fa-eye');
-              icon.classList.add('fa-eye-slash');
-            } else {
-              input.type = 'password';
-              icon.classList.remove('fa-eye-slash');
-              icon.classList.add('fa-eye');
-            }
-          };
-        });
-      }
-
-      overlay.addEventListener('click', function(e) {
-        if (e.target === overlay) hideOverlay();
-      });
-
-      overlay.querySelector('#resetForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        document.getElementById('reset-error').classList.remove('show');
-        document.getElementById('reset-success').style.display = 'none';
-
-        const password = document.getElementById('newPassword').value;
-        const confirm = document.getElementById('confirmPasswordReset').value;
-        if (password !== confirm) {
-          document.getElementById('reset-error').textContent = 'Passwords do not match';
-          document.getElementById('reset-error').classList.add('show');
-          return;
-        }
-        if (!validatePassword(password)) {
-          document.getElementById('reset-error').textContent = 'Password must be at least 8 characters, include uppercase, lowercase and a number.';
-          document.getElementById('reset-error').classList.add('show');
-          return;
-        }
-        const btn = document.getElementById('resetBtn');
-        const btnText = document.getElementById('resetBtnText');
-        const spinner = document.getElementById('resetSpinner');
-        btn.disabled = true;
-        btnText.textContent = 'Setting...';
-        spinner.style.display = 'inline-block';
-        try {
-          await supabase.auth.getSession();
-          const { data, error } = await supabase.auth.updateUser({ password });
-          if (error) throw error;
-          document.getElementById('reset-success').textContent = 'Password updated! Redirecting to login...';
-          document.getElementById('reset-success').style.display = 'block';
-          setTimeout(() => {
-            hideOverlay();
-            switchToLogin();
-            window.location.hash = '';
-          }, 2000);
-        } catch (err) {
-          document.getElementById('reset-error').textContent = err.message || 'Failed to reset password.';
-          document.getElementById('reset-error').classList.add('show');
-        } finally {
-          btn.disabled = false;
-          btnText.textContent = 'Set New Password';
-          spinner.style.display = 'none';
-        }
-      });
-
-      window.addEventListener('hashchange', function() {
-        if (window.location.hash === '#reset-password') {
-          showOverlay();
-          setupResetToggles();
-        } else {
-          hideOverlay();
-        }
-      });
-      if (window.location.hash === '#reset-password') {
-        showOverlay();
-        setupResetToggles();
-      }
-    }
-    setupResetOverlay();
+    document.getElementById('githubSignupBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = '/api/auth/github';
+    });
   </script>
 </body>
 </html>
