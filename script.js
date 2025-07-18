@@ -12,7 +12,12 @@ const supabaseClient = supabase.createClient(config.supabaseUrl, config.supabase
   auth: {
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: true
+    detectSessionInUrl: true,
+    storage: {
+      getItem: (key) => sessionManager.getSession(key),
+      setItem: (key, value) => sessionManager.setSession(key, value),
+      removeItem: (key) => sessionManager.clearSession(key)
+    }
   }
 });
 
@@ -24,7 +29,9 @@ const sessionManager = {
     } catch (e) {
       try {
         sessionStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {}
+      } catch (e) {
+        console.error('Failed to set session:', e);
+      }
     }
   },
   getSession: function(key) {
@@ -32,6 +39,7 @@ const sessionManager = {
       const item = localStorage.getItem(key) || sessionStorage.getItem(key);
       return item ? JSON.parse(item) : null;
     } catch (e) {
+      console.error('Failed to get session:', e);
       return null;
     }
   },
@@ -39,7 +47,9 @@ const sessionManager = {
     try {
       localStorage.clear();
       sessionStorage.clear();
-    } catch (e) {}
+    } catch (e) {
+      console.error('Failed to clear session:', e);
+    }
   }
 };
 
@@ -50,7 +60,20 @@ const elements = {
   closeButton: document.querySelector('.close-button'),
   formLogin: document.querySelector('.form-login'),
   formSignup: document.querySelector('.form-signup'),
-  forgotPasswordModal: document.getElementById('forgotPasswordModal')
+  forgotPasswordModal: document.getElementById('forgotPasswordModal'),
+  emailInput: document.getElementById('email'),
+  passwordInput: document.getElementById('password'),
+  signupEmailInput: document.getElementById('signupEmail'),
+  signupPasswordInput: document.getElementById('signupPassword'),
+  confirmPasswordInput: document.getElementById('confirmPassword'),
+  forgotEmailInput: document.getElementById('forgotEmail'),
+  loginBtn: document.getElementById('loginBtn'),
+  signupBtn: document.getElementById('signupBtn'),
+  sendResetBtn: document.getElementById('sendResetBtn'),
+  googleLoginBtn: document.getElementById('googleLoginBtn'),
+  githubLoginBtn: document.getElementById('githubLoginBtn'),
+  googleSignupBtn: document.getElementById('googleSignupBtn'),
+  githubSignupBtn: document.getElementById('githubSignupBtn')
 };
 
 // Password visibility toggle
@@ -80,7 +103,7 @@ function calculatePasswordStrength(password) {
   return Math.min(strength, 5) / 5;
 }
 
-document.getElementById('signupPassword').addEventListener('input', function(e) {
+elements.signupPasswordInput.addEventListener('input', function(e) {
   const strength = calculatePasswordStrength(e.target.value);
   const bar = document.getElementById('passwordStrengthBar');
   bar.style.width = `${strength * 100}%`;
@@ -102,14 +125,14 @@ const validators = {
     const element = document.getElementById(elementId);
     if (element) {
       element.textContent = message;
-      element.classList.add('show');
+      element.style.display = 'block';
       element.setAttribute('aria-live', 'assertive');
     }
   },
   hideError: function(elementId) {
     const element = document.getElementById(elementId);
     if (element) {
-      element.classList.remove('show');
+      element.style.display = 'none';
       element.removeAttribute('aria-live');
     }
   }
@@ -137,7 +160,7 @@ const modalControls = {
   },
   openForgotPassword: function() {
     elements.forgotPasswordModal.style.display = 'flex';
-    document.getElementById('forgotEmail').focus();
+    elements.forgotEmailInput.focus();
   },
   closeForgotPassword: function() {
     elements.forgotPasswordModal.style.display = 'none';
@@ -167,9 +190,8 @@ document.querySelector('.forgot-password').addEventListener('click', function(e)
 });
 
 // Forgot password handler
-document.getElementById('sendResetBtn').addEventListener('click', async function() {
-  const email = document.getElementById('forgotEmail').value.trim();
-  const sendResetBtn = document.getElementById('sendResetBtn');
+elements.sendResetBtn.addEventListener('click', async function() {
+  const email = elements.forgotEmailInput.value.trim();
   const sendResetText = document.getElementById('sendResetText');
   const sendResetSpinner = document.getElementById('sendResetSpinner');
   const successMessage = document.getElementById('reset-success');
@@ -180,7 +202,7 @@ document.getElementById('sendResetBtn').addEventListener('click', async function
   }
   validators.hideError('forgot-email-error');
 
-  sendResetBtn.disabled = true;
+  elements.sendResetBtn.disabled = true;
   sendResetText.textContent = 'Sending...';
   sendResetSpinner.style.display = 'inline-block';
 
@@ -193,22 +215,21 @@ document.getElementById('sendResetBtn').addEventListener('click', async function
     
     successMessage.textContent = 'Password reset link has been sent to your email.';
     successMessage.style.display = 'block';
-    document.getElementById('forgotEmail').value = '';
+    elements.forgotEmailInput.value = '';
   } catch (error) {
     validators.showError('forgot-email-error', error.message || 'Failed to send reset link');
   } finally {
-    sendResetBtn.disabled = false;
+    elements.sendResetBtn.disabled = false;
     sendResetText.textContent = 'Send Reset Link';
     sendResetSpinner.style.display = 'none';
   }
 });
 
 // Login handler
-document.getElementById('loginBtn').addEventListener('click', async function() {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
+elements.loginBtn.addEventListener('click', async function() {
+  const email = elements.emailInput.value.trim();
+  const password = elements.passwordInput.value;
   const rememberMe = document.getElementById('rememberMe').checked;
-  const loginBtn = document.getElementById('loginBtn');
   const loginText = document.getElementById('loginText');
   const loginSpinner = document.getElementById('loginSpinner');
   
@@ -229,7 +250,7 @@ document.getElementById('loginBtn').addEventListener('click', async function() {
   
   if (!isValid) return;
 
-  loginBtn.disabled = true;
+  elements.loginBtn.disabled = true;
   loginText.textContent = 'Logging in...';
   loginSpinner.style.display = 'inline-block';
 
@@ -257,18 +278,17 @@ document.getElementById('loginBtn').addEventListener('click', async function() {
       : error.message || 'Login failed. Please try again.';
     validators.showError('password-error', errorMsg);
   } finally {
-    loginBtn.disabled = false;
+    elements.loginBtn.disabled = false;
     loginText.textContent = 'Login';
     loginSpinner.style.display = 'none';
   }
 });
 
 // Signup handler
-document.getElementById('signupBtn').addEventListener('click', async function() {
-  const email = document.getElementById('signupEmail').value.trim();
-  const password = document.getElementById('signupPassword').value;
-  const confirmPassword = document.getElementById('confirmPassword').value;
-  const signupBtn = document.getElementById('signupBtn');
+elements.signupBtn.addEventListener('click', async function() {
+  const email = elements.signupEmailInput.value.trim();
+  const password = elements.signupPasswordInput.value;
+  const confirmPassword = elements.confirmPasswordInput.value;
   const signupText = document.getElementById('signupText');
   const signupSpinner = document.getElementById('signupSpinner');
   
@@ -296,7 +316,7 @@ document.getElementById('signupBtn').addEventListener('click', async function() 
   
   if (!isValid) return;
 
-  signupBtn.disabled = true;
+  elements.signupBtn.disabled = true;
   signupText.textContent = 'Creating account...';
   signupSpinner.style.display = 'inline-block';
 
@@ -317,22 +337,22 @@ document.getElementById('signupBtn').addEventListener('click', async function() 
     
     alert('Account created! Please check your email to verify your account.');
     modalControls.switchToLogin();
-    document.getElementById('email').value = email;
+    elements.emailInput.value = email;
   } catch (error) {
     const errorMsg = error.message.includes('already registered') 
       ? 'This email is already registered. Please login instead.' 
       : error.message || 'Signup failed. Please try again.';
     validators.showError('signup-email-error', errorMsg);
   } finally {
-    signupBtn.disabled = false;
+    elements.signupBtn.disabled = false;
     signupText.textContent = 'Sign Up';
     signupSpinner.style.display = 'none';
   }
 });
 
 // Social login handlers
-async function handleSocialLogin(provider) {
-  const buttonId = `${provider}SignupBtn`;
+async function handleSocialLogin(provider, isSignup = false) {
+  const buttonId = `${provider}${isSignup ? 'Signup' : 'Login'}Btn`;
   const button = document.getElementById(buttonId);
   const originalHTML = button.innerHTML;
   
@@ -355,12 +375,15 @@ async function handleSocialLogin(provider) {
   } catch (error) {
     button.innerHTML = originalHTML;
     button.disabled = false;
-    validators.showError('email-error', `Failed to login with ${provider}: ${error.message}`);
+    const errorElement = isSignup ? 'signup-email-error' : 'email-error';
+    validators.showError(errorElement, `Failed to login with ${provider}: ${error.message}`);
   }
 }
 
-document.getElementById('googleSignupBtn').addEventListener('click', () => handleSocialLogin('google'));
-document.getElementById('githubSignupBtn').addEventListener('click', () => handleSocialLogin('github'));
+elements.googleLoginBtn.addEventListener('click', () => handleSocialLogin('google'));
+elements.githubLoginBtn.addEventListener('click', () => handleSocialLogin('github'));
+elements.googleSignupBtn.addEventListener('click', () => handleSocialLogin('google', true));
+elements.githubSignupBtn.addEventListener('click', () => handleSocialLogin('github', true));
 
 // Auth state change listener
 supabaseClient.auth.onAuthStateChange((event, session) => {
