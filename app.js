@@ -2,7 +2,7 @@
 const config = {
   supabaseUrl: 'https://eyrqbzqtllcoinskdafl.supabase.co',
   supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5cnFienF0bGxjb2luc2tkYWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDg1Mjg5NTgsImV4cCI6MjA2NDEwNDk1OH0.ZI8lpb0nb5dhl76WszS6ik9zTEYt916-SxkMYSSSRk0',
-  redirectUrl: window.location.origin + '/main.html',
+  redirectUrl: window.location.origin + 'main.html',
   updatePasswordUrl: window.location.origin + '/update-password.html',
   oauthRedirectUrl: window.location.origin
 };
@@ -325,7 +325,7 @@ elements.signupBtn.addEventListener('click', async function() {
       email,
       password,
       options: { 
-        emailRedirectTo: config.oauthRedirectUrl + '/main.html'
+        emailRedirectTo: config.oauthRedirectUrl + 'main.html'
       }
     });
     
