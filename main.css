@@ -4570,3 +4570,110 @@ section,
 .starter-section {
   /* Add your styles here */
 }
+
+/*--------------------------------------------------------------
+# Premium Experience Section (added)
+--------------------------------------------------------------*/
+.premium-showcase .premium-card {
+  background: var(--surface-color);
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 82%);
+  border-radius: 18px;
+  padding: 2rem 1.75rem;
+  height: 100%;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.premium-showcase .premium-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-color);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--accent-color), transparent 80%);
+}
+
+.premium-showcase .premium-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: var(--contrast-color);
+  background: linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color), #000 35%));
+  margin-bottom: 1.25rem;
+}
+
+.premium-showcase .premium-card h3 {
+  font-size: 1.35rem;
+  color: var(--heading-color);
+  margin-bottom: 0.65rem;
+}
+
+.premium-showcase .premium-card p {
+  margin: 0;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--default-color), transparent 18%);
+}
+
+.premium-showcase .premium-banner {
+  margin-top: 3rem;
+  padding: 2.25rem 2.5rem;
+  border-radius: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-color), transparent 78%), var(--surface-color));
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 70%);
+}
+
+.premium-showcase .premium-banner h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.6rem;
+  color: var(--heading-color);
+}
+
+.premium-showcase .premium-banner p {
+  margin: 0;
+}
+
+.premium-showcase .premium-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.premium-showcase .premium-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 50px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--contrast-color);
+  background: var(--accent-color);
+  border: 2px solid var(--accent-color);
+  transition: all 0.3s ease;
+}
+
+.premium-showcase .premium-btn:hover {
+  background: color-mix(in srgb, var(--accent-color), #fff 15%);
+  border-color: color-mix(in srgb, var(--accent-color), #fff 15%);
+}
+
+.premium-showcase .premium-btn.premium-btn-outline {
+  background: transparent;
+  color: var(--accent-color);
+}
+
+.premium-showcase .premium-btn.premium-btn-outline:hover {
+  background: var(--accent-color);
+  color: var(--contrast-color);
+}
+
+@media (max-width: 768px) {
+  .premium-showcase .premium-banner {
+    padding: 1.75rem 1.5rem;
+  }
+}
