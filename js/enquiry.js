@@ -42,19 +42,44 @@
     try {
       const res = await fetch(AP_DB.url + "/rest/v1/enquiries", {
         method: "POST",
-        headers: { apikey: AP_DB.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+        headers: { apikey: AP_DB.key, Authorization: "Bearer " + AP_DB.key, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify(row),
         signal: controller.signal
       });
-      // 409: this reference is already saved, so an earlier attempt succeeded
-      if (!res.ok && res.status !== 409) throw new Error(res.status);
+      if (res.ok) {
+        const verify = await fetch(AP_DB.url + "/rest/v1/enquiries?select=ref&ref=eq." + encodeURIComponent(ref) + "&limit=1", {
+          headers: { apikey: AP_DB.key, Authorization: "Bearer " + AP_DB.key },
+          signal: controller.signal
+        });
+        if (!verify.ok) throw new Error("verification_failed");
+        const saved = await verify.json();
+        if (!saved.length) throw new Error("verification_failed");
+      } else if (res.status === 409) {
+        const verify = await fetch(AP_DB.url + "/rest/v1/enquiries?select=ref&ref=eq." + encodeURIComponent(ref) + "&limit=1", {
+          headers: { apikey: AP_DB.key, Authorization: "Bearer " + AP_DB.key },
+          signal: controller.signal
+        });
+        if (!verify.ok) throw new Error("409");
+        const saved = await verify.json();
+        if (!saved.length) throw new Error("409");
+      } else {
+        let detail = "";
+        try {
+          const payload = await res.json();
+          detail = payload.message || payload.error_description || payload.error || "";
+        } catch (_) {}
+        throw new Error(detail ? "http_" + res.status + "_" + detail : "http_" + res.status);
+      }
       form.classList.add("d-none");
       done.querySelector("strong").textContent = ref;
       done.querySelector("a").href = whatsapp(row);
       done.classList.remove("d-none");
       done.scrollIntoView({ block: "center" });
     } catch (e) {
-      error.textContent = "We could not save your request. Your details are still here, so please try again, or ";
+      const timedOut = e && e.name === "AbortError";
+      error.textContent = timedOut
+        ? "The server did not respond within 20 seconds. Your details are still here, so please try again, or "
+        : "We could not save your request. Your details are still here, so please try again, or ";
       const link = document.createElement("a");
       link.href = whatsapp(row);
       link.target = "_blank";
