@@ -37,12 +37,14 @@
     };
     button.disabled = true;
     button.textContent = "Sending...";
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
     try {
       const res = await fetch(AP_DB.url + "/rest/v1/enquiries", {
         method: "POST",
         headers: { apikey: AP_DB.key, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify(row),
-        signal: AbortSignal.timeout(20000)
+        signal: controller.signal
       });
       // 409: this reference is already saved, so an earlier attempt succeeded
       if (!res.ok && res.status !== 409) throw new Error(res.status);
@@ -62,6 +64,8 @@
       error.classList.remove("d-none");
       button.disabled = false;
       button.textContent = label;
+    } finally {
+      clearTimeout(timeoutId);
     }
   });
 })();
