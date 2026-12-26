@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get a Quote | AUTOPAS24</title>
+  <meta name="description" content="Request a gate automation, garage door or access-control quotation from AUTOPAS24.">
+  <link rel="canonical" href="https://autopas24.vercel.app/get-a-quote.html">
+  <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="main.css" rel="stylesheet">
+</head>
+<body class="starter-page-page">
+  <header id="header" class="header d-flex align-items-center position-relative">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+      <a href="index.html" class="logo d-flex align-items-center"><img src="assets/img/logo.svg" alt="AUTOPAS24 logo"><h1 class="sitename">AUTOPAS24</h1></a>
+      <nav id="navmenu" class="navmenu"><ul><li><a href="index.html">Home</a></li><li><a href="service-details.html">Services</a></li><li><a href="portfolio-details.html">Projects</a></li><li><a href="index.html#contact">Contact</a></li></ul><i class="mobile-nav-toggle d-xl-none bi bi-list"></i></nav>
+    </div>
+  </header>
+  <main class="main">
+    <section class="section">
+      <div class="container">
+        <div class="section-title" data-aos="fade-up"><span class="description-title">Quotation Request</span><h1>Get a Quote</h1><p>Tell us about the gate or automation project. This enquiry will open in WhatsApp for review and submission.</p></div>
+        <form id="quoteForm" class="row g-3" novalidate>
+          <div class="col-md-6"><label class="form-label" for="quoteName">Full name</label><input class="form-control" id="quoteName" name="name" required></div>
+          <div class="col-md-6"><label class="form-label" for="quotePhone">Mobile / WhatsApp</label><input class="form-control" id="quotePhone" name="phone" inputmode="tel" pattern="[0-9+() -]{8,20}" required></div>
+          <div class="col-md-6"><label class="form-label" for="quoteEmail">Email</label><input class="form-control" id="quoteEmail" name="email" type="email"></div>
+          <div class="col-md-6"><label class="form-label" for="quoteCity">City / PIN code</label><input class="form-control" id="quoteCity" name="location" required></div>
+          <div class="col-md-6"><label class="form-label" for="quoteType">Project type</label><select class="form-select" id="quoteType" name="gateType" required><option value="">Select...</option><option>Sliding gate</option><option>Swing gate</option><option>Garage door</option><option>Rooftop automation</option><option>Pedestrian gate</option><option>Commercial door</option><option>Repair / maintenance</option><option>Custom controller</option></select></div>
+          <div class="col-md-6"><label class="form-label" for="quoteScope">Requirement</label><select class="form-select" id="quoteScope" name="scope" required><option value="">Select...</option><option>New installation</option><option>Upgrade existing system</option><option>Repair</option><option>Maintenance</option><option>Site inspection</option></select></div>
+          <div class="col-md-4"><label class="form-label" for="quoteWidth">Gate width</label><input class="form-control" id="quoteWidth" name="width" placeholder="metres"></div>
+          <div class="col-md-4"><label class="form-label" for="quoteHeight">Gate height</label><input class="form-control" id="quoteHeight" name="height" placeholder="metres"></div>
+          <div class="col-md-4"><label class="form-label" for="quoteWeight">Approx. weight</label><input class="form-control" id="quoteWeight" name="weight" placeholder="kg"></div>
+          <div class="col-md-6"><label class="form-label" for="quoteMotor">Existing motor / controller</label><input class="form-control" id="quoteMotor" name="motor"></div>
+          <div class="col-md-6"><label class="form-label" for="quoteBudget">Budget range</label><input class="form-control" id="quoteBudget" name="budget" placeholder="Optional"></div>
+          <fieldset class="col-12"><legend class="form-label">Required features</legend><div class="d-flex flex-wrap gap-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="features" value="Wi-Fi control" id="fWifi"><label class="form-check-label" for="fWifi">Wi-Fi control</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="features" value="Remote control" id="fRemote"><label class="form-check-label" for="fRemote">Remote control</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="features" value="Photocell safety" id="fSafety"><label class="form-check-label" for="fSafety">Photocell safety</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="features" value="Access control" id="fAccess"><label class="form-check-label" for="fAccess">Access control</label></div></div></fieldset>
+          <div class="col-12"><label class="form-label" for="quoteDetails">Additional requirements</label><textarea class="form-control" id="quoteDetails" name="details" rows="5"></textarea></div>
+          <div class="col-12"><div id="quoteError" class="alert alert-danger d-none" role="alert"></div><button type="submit" class="primary-btn">Send quotation request</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/aos/aos.js"></script>
+  <script src="main.js"></script>
+  <script>
+    document.getElementById("quoteForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const data = new FormData(form);
+      const features = data.getAll("features").join(", ") || "Not specified";
+      const lines = ["AUTOPAS24 - Quotation Request", "", "Name: " + data.get("name"), "Phone / WhatsApp: " + data.get("phone"), "Email: " + (data.get("email") || "Not provided"), "Location: " + data.get("location"), "Project type: " + data.get("gateType"), "Requirement: " + data.get("scope"), "Gate dimensions: " + (data.get("width") || "N/A") + " x " + (data.get("height") || "N/A") + " metres", "Approx. weight: " + (data.get("weight") || "N/A") + " kg", "Existing motor / controller: " + (data.get("motor") || "Not provided"), "Budget: " + (data.get("budget") || "Not provided"), "Features: " + features, "", "Additional requirements:", data.get("details") || "None"];
+      window.open("https://wa.me/919344288223?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
+    });
+  </script>
+</body>
+</html>
