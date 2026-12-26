@@ -324,11 +324,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try {
 
-      const whatsappWindow = window.open(
-        whatsappURL,
-        "_blank",
-        "noopener,noreferrer"
-      );
+      const whatsappWindow = window.open(whatsappURL, "_blank");
+
+      // "noopener" in the features string makes window.open return null,
+      // so detach the opener afterwards to keep popup detection working.
+      if (whatsappWindow) whatsappWindow.opener = null;
 
       if (whatsappWindow) {
         success.textContent =
