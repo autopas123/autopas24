@@ -9,7 +9,7 @@
     node.classList.toggle("show", !!text);
     node.classList.toggle("error", !!error);
   };
-  if (!cfg || !cfg.url || !cfg.key || !window.supabase) {
+  if (!cfg || !cfg.url || !cfg.key || !window.supabase || !window.APDraft) {
     message("Customer portal configuration is unavailable. Please contact AUTOPAS24 support.", true);
     return;
   }
@@ -17,10 +17,24 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const baseUrl = window.location.origin;
-  const afterLogin = () => {
-    let draft = null;
-    try { draft = localStorage.getItem("ap_quote_draft"); } catch (_) {}
-    return draft ? "get-a-quote.html" : "customer-dashboard.html";
+  const drafts = window.APDraft;
+  let leaving = false;
+  const toLogin = () => {
+    if (leaving) return;
+    leaving = true;
+    window.location.replace("customer-login.html");
+  };
+  drafts.watch(client, () => {
+    // The dashboard shows personal data, so leave it as soon as the session ends.
+    if ($("profile-form")) {
+      $("profile-form").reset();
+      $("quote-list").textContent = "";
+      toLogin();
+    }
+  });
+  const afterLogin = (user) => {
+    drafts.seen(user.id);
+    return drafts.pending() ? "get-a-quote.html" : "customer-dashboard.html";
   };
 
   document.querySelectorAll("[data-toggle-password]").forEach((button) => {
@@ -55,7 +69,7 @@
       });
       if (error) throw error;
       if (!data.user) throw new Error("Login could not be completed.");
-      window.location.assign(afterLogin());
+      window.location.assign(afterLogin(data.user));
     } catch (error) {
       message(error.message === "Invalid login credentials"
         ? "Email or password is incorrect."
@@ -84,7 +98,7 @@
         }
       });
       if (error) throw error;
-      if (data.session) window.location.assign(afterLogin());
+      if (data.session) window.location.assign(afterLogin(data.user));
       else message("Registration received. Check your email to confirm your account, then sign in.");
       registerForm.reset();
     } catch (error) { message(error.message || "Registration failed. Please try again.", true); }
@@ -178,10 +192,24 @@
     finally { button.disabled = false; }
   });
 
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && $("profile-form")) requireSession();
+  });
+
   const logout = $("logout-btn");
   if (logout) logout.addEventListener("click", async () => {
     logout.disabled = true;
-    await client.auth.signOut();
-    window.location.replace("customer-login.html");
+    let failed = true;
+    try { failed = !!(await client.auth.signOut()).error; } catch (_) {}
+    // If the server cannot be reached, still remove the sign-in from this browser.
+    if (failed) { try { localStorage.removeItem(client.auth.storageKey); } catch (_) {} }
+    drafts.end();
+    toLogin();
+  });
+
+  // Forms stay switched off in the HTML until their handlers above are attached.
+  document.querySelectorAll("form").forEach((form) => {
+    form.dataset.ready = "true";
+    form.querySelector('button[type="submit"]').disabled = false;
   });
 })();
