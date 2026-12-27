@@ -46,7 +46,7 @@
     try {
       const res = await api("/rest/v1/enquiries?" + q, { headers: { Prefer: "count=exact" } });
       const rows = await res.json();
-      const total = Number(res.headers.get("content-range").split("/")[1]);
+      const total = Number((res.headers.get("content-range") || "").split("/")[1]) || rows.length;
       $("list").textContent = "";
       if (!rows.length) $("list").appendChild(el("p", "No enquiries found.", "text-muted"));
       rows.forEach(render);

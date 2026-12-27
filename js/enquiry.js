@@ -46,29 +46,12 @@
         body: JSON.stringify(row),
         signal: controller.signal
       });
-      if (res.ok) {
-        const verify = await fetch(AP_DB.url + "/rest/v1/enquiries?select=ref&ref=eq." + encodeURIComponent(ref) + "&limit=1", {
-          headers: { apikey: AP_DB.key, Authorization: "Bearer " + AP_DB.key },
-          signal: controller.signal
-        });
-        if (!verify.ok) throw new Error("verification_failed");
-        const saved = await verify.json();
-        if (!saved.length) throw new Error("verification_failed");
-      } else if (res.status === 409) {
-        const verify = await fetch(AP_DB.url + "/rest/v1/enquiries?select=ref&ref=eq." + encodeURIComponent(ref) + "&limit=1", {
-          headers: { apikey: AP_DB.key, Authorization: "Bearer " + AP_DB.key },
-          signal: controller.signal
-        });
-        if (!verify.ok) throw new Error("409");
-        const saved = await verify.json();
-        if (!saved.length) throw new Error("409");
-      } else {
-        let detail = "";
-        try {
-          const payload = await res.json();
-          detail = payload.message || payload.error_description || payload.error || "";
-        } catch (_) {}
-        throw new Error(detail ? "http_" + res.status + "_" + detail : "http_" + res.status);
+      // Visitors may insert but not read enquiries, so the insert response is the confirmation.
+      // A duplicate ref means an earlier attempt of this same request was already saved.
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        const alreadySaved = res.status === 409 && payload.code === "23505";
+        if (!alreadySaved) throw new Error("http_" + res.status);
       }
       form.classList.add("d-none");
       done.querySelector("strong").textContent = ref;
