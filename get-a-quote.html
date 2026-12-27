@@ -22,7 +22,7 @@
   <main class="main">
     <section class="section">
       <div class="container">
-        <div class="section-title" data-aos="fade-up"><span class="description-title">Quotation Request</span><h1>Get a Quote</h1><p>Tell us about the gate or automation project. We will save your request and give you a reference number.</p></div>
+        <div class="section-title" data-aos="fade-up"><span class="description-title">Quotation Request</span><h1>Get a Quote</h1><p>Tell us about the gate or automation project. Sign in to send your request and get a reference number. <a href="customer-login.html">Customer login</a></p></div>
         <form id="quoteForm" class="row g-3" novalidate>
           <div class="col-md-6"><label class="form-label" for="quoteName">Full name</label><input class="form-control" id="quoteName" minlength="2" maxlength="100" name="name" required></div>
           <div class="col-md-6"><label class="form-label" for="quotePhone">Mobile / WhatsApp</label><input class="form-control" id="quotePhone" name="phone" inputmode="tel" pattern="[0-9+\(\) \-]{8,20}" maxlength="20" required></div>
@@ -48,6 +48,7 @@
   <script src="assets/vendor/aos/aos.js"></script>
   <script src="main.js"></script>
   <script src="js/supabase-client.js"></script>
+  <script src="assets/vendor/supabase/supabase.min.js"></script>
   <script src="js/enquiry.js"></script>
 </body>
 </html>

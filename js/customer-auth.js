@@ -17,6 +17,11 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const baseUrl = window.location.origin;
+  const afterLogin = () => {
+    let draft = null;
+    try { draft = localStorage.getItem("ap_quote_draft"); } catch (_) {}
+    return draft ? "get-a-quote.html" : "customer-dashboard.html";
+  };
 
   document.querySelectorAll("[data-toggle-password]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -50,7 +55,7 @@
       });
       if (error) throw error;
       if (!data.user) throw new Error("Login could not be completed.");
-      window.location.assign("customer-dashboard.html");
+      window.location.assign(afterLogin());
     } catch (error) {
       message(error.message === "Invalid login credentials"
         ? "Email or password is incorrect."
@@ -79,7 +84,7 @@
         }
       });
       if (error) throw error;
-      if (data.session) window.location.assign("customer-dashboard.html");
+      if (data.session) window.location.assign(afterLogin());
       else message("Registration received. Check your email to confirm your account, then sign in.");
       registerForm.reset();
     } catch (error) { message(error.message || "Registration failed. Please try again.", true); }
@@ -122,12 +127,27 @@
     finally { button.disabled = false; }
   });
 
+  async function loadQuotes(user) {
+    const list = $("quote-list");
+    const { data, error } = await client.from("enquiries")
+      .select("ref, created_at, status, project_type")
+      .eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
+    if (error) { list.textContent = "Your quotations could not be loaded. Refresh the page to try again."; return; }
+    list.textContent = data.length ? "" : "No quotations yet.";
+    data.forEach((q) => {
+      const row = document.createElement("p");
+      row.textContent = [q.ref, q.project_type, new Date(q.created_at).toLocaleDateString("en-IN"), "Status: " + q.status].join(" · ");
+      list.appendChild(row);
+    });
+  }
+
   const profileForm = $("profile-form");
   if (profileForm) (async () => {
     const user = await requireSession();
     if (!user) return;
     $("profile-email").value = user.email || "";
     $("customer-name").textContent = user.user_metadata?.full_name || "Customer";
+    loadQuotes(user);
     try {
       const { data, error } = await client.from("customer_profiles")
         .select("full_name, phone").eq("id", user.id).single();
