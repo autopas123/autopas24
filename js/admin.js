@@ -109,5 +109,7 @@
   $("search").addEventListener("change", () => { page = 0; load(); });
   $("prev").addEventListener("click", () => { page--; load(); });
   $("next").addEventListener("click", () => { page++; load(); });
+  $("login").dataset.ready = "true";
+  $("login").querySelector("button").disabled = false;
   if (token) { show(true); load(); }
 })();

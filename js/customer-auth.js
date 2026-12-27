@@ -9,7 +9,7 @@
     node.classList.toggle("show", !!text);
     node.classList.toggle("error", !!error);
   };
-  if (!cfg || !cfg.url || !cfg.key || !window.supabase) {
+  if (!cfg || !cfg.url || !cfg.key || !window.supabase || !window.APDraft) {
     message("Customer portal configuration is unavailable. Please contact AUTOPAS24 support.", true);
     return;
   }
@@ -17,6 +17,25 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const baseUrl = window.location.origin;
+  const drafts = window.APDraft;
+  let leaving = false;
+  const toLogin = () => {
+    if (leaving) return;
+    leaving = true;
+    window.location.replace("customer-login.html");
+  };
+  drafts.watch(client, () => {
+    // The dashboard shows personal data, so leave it as soon as the session ends.
+    if ($("profile-form")) {
+      $("profile-form").reset();
+      $("quote-list").textContent = "";
+      toLogin();
+    }
+  });
+  const afterLogin = (user) => {
+    drafts.seen(user.id);
+    return drafts.pending() ? "get-a-quote.html" : "customer-dashboard.html";
+  };
 
   document.querySelectorAll("[data-toggle-password]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -50,7 +69,7 @@
       });
       if (error) throw error;
       if (!data.user) throw new Error("Login could not be completed.");
-      window.location.assign("customer-dashboard.html");
+      window.location.assign(afterLogin(data.user));
     } catch (error) {
       message(error.message === "Invalid login credentials"
         ? "Email or password is incorrect."
@@ -79,7 +98,7 @@
         }
       });
       if (error) throw error;
-      if (data.session) window.location.assign("customer-dashboard.html");
+      if (data.session) window.location.assign(afterLogin(data.user));
       else message("Registration received. Check your email to confirm your account, then sign in.");
       registerForm.reset();
     } catch (error) { message(error.message || "Registration failed. Please try again.", true); }
@@ -122,12 +141,27 @@
     finally { button.disabled = false; }
   });
 
+  async function loadQuotes(user) {
+    const list = $("quote-list");
+    const { data, error } = await client.from("enquiries")
+      .select("ref, created_at, status, project_type")
+      .eq("user_id", user.id).order("created_at", { ascending: false }).limit(50);
+    if (error) { list.textContent = "Your quotations could not be loaded. Refresh the page to try again."; return; }
+    list.textContent = data.length ? "" : "No quotations yet.";
+    data.forEach((q) => {
+      const row = document.createElement("p");
+      row.textContent = [q.ref, q.project_type, new Date(q.created_at).toLocaleDateString("en-IN"), "Status: " + q.status].join(" · ");
+      list.appendChild(row);
+    });
+  }
+
   const profileForm = $("profile-form");
   if (profileForm) (async () => {
     const user = await requireSession();
     if (!user) return;
     $("profile-email").value = user.email || "";
     $("customer-name").textContent = user.user_metadata?.full_name || "Customer";
+    loadQuotes(user);
     try {
       const { data, error } = await client.from("customer_profiles")
         .select("full_name, phone").eq("id", user.id).single();
@@ -158,10 +192,24 @@
     finally { button.disabled = false; }
   });
 
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && $("profile-form")) requireSession();
+  });
+
   const logout = $("logout-btn");
   if (logout) logout.addEventListener("click", async () => {
     logout.disabled = true;
-    await client.auth.signOut();
-    window.location.replace("customer-login.html");
+    let failed = true;
+    try { failed = !!(await client.auth.signOut()).error; } catch (_) {}
+    // If the server cannot be reached, still remove the sign-in from this browser.
+    if (failed) { try { localStorage.removeItem(client.auth.storageKey); } catch (_) {} }
+    drafts.end();
+    toLogin();
+  });
+
+  // Forms stay switched off in the HTML until their handlers above are attached.
+  document.querySelectorAll("form").forEach((form) => {
+    form.dataset.ready = "true";
+    form.querySelector('button[type="submit"]').disabled = false;
   });
 })();

@@ -22,8 +22,9 @@
   <main class="main">
     <section class="section">
       <div class="container">
-        <div class="section-title" data-aos="fade-up"><span class="description-title">Quotation Request</span><h1>Get a Quote</h1><p>Tell us about the gate or automation project. We will save your request and give you a reference number.</p></div>
-        <form id="quoteForm" class="row g-3" novalidate>
+        <div class="section-title" data-aos="fade-up"><span class="description-title">Quotation Request</span><h1>Get a Quote</h1><p>Tell us about the gate or automation project. Sign in to send your request and get a reference number. <a href="customer-login.html">Customer login</a></p></div>
+        <div id="quoteNotice" class="alert alert-warning d-none" role="alert"></div>
+        <noscript><p style="margin:12px 0;padding:12px;border:1px solid #b02a37;border-radius:6px;color:#b02a37;background:#fff">This form needs JavaScript, so it is switched off and nothing has been sent. Enable JavaScript and reload. Call or WhatsApp 9344288223, or email autopas24@gmail.com.</p></noscript><p data-script-error="quoteForm" role="alert" hidden style="margin:12px 0;padding:12px;border:1px solid #b02a37;border-radius:6px;color:#b02a37;background:#fff">Part of this page did not load, so the form is switched off and nothing has been sent. Please reload the page. Call or WhatsApp 9344288223, or email autopas24@gmail.com.</p><script>(function(){function check(){var f=document.getElementById("quoteForm");if(!f.dataset.ready)document.querySelector('[data-script-error="quoteForm"]').hidden=false}addEventListener("load",check);setTimeout(check,10000)})();</script><form id="quoteForm" class="row g-3" novalidate method="post" autocomplete="off">
           <div class="col-md-6"><label class="form-label" for="quoteName">Full name</label><input class="form-control" id="quoteName" minlength="2" maxlength="100" name="name" required></div>
           <div class="col-md-6"><label class="form-label" for="quotePhone">Mobile / WhatsApp</label><input class="form-control" id="quotePhone" name="phone" inputmode="tel" pattern="[0-9+\(\) \-]{8,20}" maxlength="20" required></div>
           <div class="col-md-6"><label class="form-label" for="quoteEmail">Email</label><input class="form-control" id="quoteEmail" maxlength="200" name="email" type="email"></div>
@@ -38,7 +39,7 @@
           <fieldset class="col-12"><legend class="form-label">Required features</legend><div class="d-flex flex-wrap gap-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="features" value="Wi-Fi control" id="fWifi"><label class="form-check-label" for="fWifi">Wi-Fi control</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="features" value="Remote control" id="fRemote"><label class="form-check-label" for="fRemote">Remote control</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="features" value="Photocell safety" id="fSafety"><label class="form-check-label" for="fSafety">Photocell safety</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="features" value="Access control" id="fAccess"><label class="form-check-label" for="fAccess">Access control</label></div></div></fieldset>
           <div class="col-12"><label class="form-label" for="quoteDetails">Additional requirements</label><textarea class="form-control" id="quoteDetails" maxlength="3000" name="details" rows="5"></textarea></div>
           <input type="text" name="website" class="d-none" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <div class="col-12"><div id="quoteError" class="alert alert-danger d-none" role="alert"></div><button type="submit" class="primary-btn">Send quotation request</button></div>
+          <div class="col-12"><div id="quoteError" class="alert alert-danger d-none" role="alert"></div><button type="submit" class="primary-btn" disabled>Send quotation request</button></div>
         </form>
         <div id="quoteDone" class="alert alert-success d-none" role="status"><p>Your request is saved. Reference: <strong></strong></p><a class="btn btn-success" target="_blank" rel="noopener noreferrer">Also send on WhatsApp</a></div>
       </div>
@@ -48,6 +49,8 @@
   <script src="assets/vendor/aos/aos.js"></script>
   <script src="main.js"></script>
   <script src="js/supabase-client.js"></script>
+  <script src="assets/vendor/supabase/supabase.min.js"></script>
+  <script src="js/quote-draft.js"></script>
   <script src="js/enquiry.js"></script>
 </body>
 </html>

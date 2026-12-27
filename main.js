@@ -273,6 +273,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const whatsappNumber = "919344288223";
 
+  // The button is disabled in the HTML until this handler exists.
+  form.dataset.ready = "true";
+  submit.disabled = false;
+
   form.addEventListener("submit", function (event) {
 
     event.preventDefault();

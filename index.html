@@ -2041,7 +2041,7 @@
           <h3>Send Us a Message</h3>
           <p>Have a question or request? Fill out the form below and contact our team.</p>
 
-          <form id="autopas24ContactForm">
+          <noscript><p style="margin:12px 0;padding:12px;border:1px solid #b02a37;border-radius:6px;color:#b02a37;background:#fff">This form needs JavaScript, so it is switched off and nothing has been sent. Enable JavaScript and reload. Call or WhatsApp 9344288223, or email autopas24@gmail.com.</p></noscript><p data-script-error="autopas24ContactForm" role="alert" hidden style="margin:12px 0;padding:12px;border:1px solid #b02a37;border-radius:6px;color:#b02a37;background:#fff">Part of this page did not load, so the form is switched off and nothing has been sent. Please reload the page. Call or WhatsApp 9344288223, or email autopas24@gmail.com.</p><script>(function(){function check(){var f=document.getElementById("autopas24ContactForm");if(!f.dataset.ready)document.querySelector('[data-script-error="autopas24ContactForm"]').hidden=false}addEventListener("load",check);setTimeout(check,10000)})();</script><form id="autopas24ContactForm" method="post">
 
             <div class="form-floating mb-3">
               <input type="text" class="form-control" id="nameInput" name="name" placeholder="Full Name" required>
@@ -2075,7 +2075,7 @@
             </div>
 
             <div class="d-grid">
-              <button type="submit" class="btn-submit" id="contactSubmit">
+              <button type="submit" class="btn-submit" id="contactSubmit" disabled>
                 Send Message <i class="bi bi-send-fill ms-2"></i>
               </button>
             </div>
@@ -2205,6 +2205,7 @@
   <!-- Main JS File -->
   <script src="main.js"></script>
 
+  <script src="js/quote-draft.js" data-discard-pending></script>
 </body>
 
 </html>
