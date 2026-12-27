@@ -6,7 +6,17 @@
   const error = document.getElementById("quoteError");
   const done = document.getElementById("quoteDone");
   const label = button.textContent;
-  let ref = null; // kept across retries so one enquiry is never saved twice
+  const RETRY_KEY = "ap_quote_retry";
+  let last = null; // { sig, ref } of the latest unconfirmed attempt
+
+  // An unchanged retry, even after a reload, reuses its reference so it is saved once.
+  // Edited details get a new reference so the changes are not silently dropped.
+  function refFor(sig) {
+    try { last = JSON.parse(sessionStorage.getItem(RETRY_KEY)) || last; } catch (_) {}
+    if (!last || last.sig !== sig) last = { sig, ref: newRef() };
+    try { sessionStorage.setItem(RETRY_KEY, JSON.stringify(last)); } catch (_) {}
+    return last.ref;
+  }
 
   function newRef() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -28,13 +38,13 @@
     const data = new FormData(form);
     if (data.get("website")) return; // honeypot
     const get = k => (data.get(k) || "").trim() || null;
-    ref = ref || newRef();
     const row = {
-      ref, name: get("name"), phone: get("phone"), email: get("email"), location: get("location"),
+      name: get("name"), phone: get("phone"), email: get("email"), location: get("location"),
       project_type: get("gateType"), scope: get("scope"), width: get("width"), height: get("height"),
       weight: get("weight"), motor: get("motor"), budget: get("budget"),
       features: data.getAll("features").join(", ") || null, details: get("details")
     };
+    const ref = row.ref = refFor(JSON.stringify(row));
     button.disabled = true;
     button.textContent = "Sending...";
     const controller = new AbortController();
@@ -53,6 +63,8 @@
         const alreadySaved = res.status === 409 && payload.code === "23505";
         if (!alreadySaved) throw new Error("http_" + res.status);
       }
+      last = null;
+      try { sessionStorage.removeItem(RETRY_KEY); } catch (_) {}
       form.classList.add("d-none");
       done.querySelector("strong").textContent = ref;
       done.querySelector("a").href = whatsapp(row);
