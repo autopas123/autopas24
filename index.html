@@ -61,6 +61,7 @@
           <li><a href="#team">Team</a></li>
           <li><a href="#contact">Contact</a></li>
           <li><a href="get-a-quote.html">Get a Quote</a></li>
+          <li><a href="customer-login.html">Customer Login</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>
@@ -2041,30 +2042,30 @@
           <h3>Send Us a Message</h3>
           <p>Have a question or request? Fill out the form below and contact our team.</p>
 
-          <form id="autopas24ContactForm">
+          <form id="autopas24ContactForm" method="post">
 
             <div class="form-floating mb-3">
-              <input type="text" class="form-control" id="nameInput" name="name" placeholder="Full Name" required>
+              <input type="text" class="form-control" id="nameInput" name="name" minlength="2" maxlength="100" placeholder="Full Name" required>
               <label for="nameInput">Full Name</label>
             </div>
 
             <div class="form-floating mb-3">
-              <input type="email" class="form-control" id="emailInput" name="email" placeholder="Email Address" required>
+              <input type="email" class="form-control" id="emailInput" name="email" maxlength="200" placeholder="Email Address" required>
               <label for="emailInput">Email Address</label>
             </div>
 
             <div class="form-floating mb-3">
-              <input type="tel" class="form-control" id="phoneInput" name="phone" placeholder="Mobile Number" required>
+              <input type="tel" class="form-control" id="phoneInput" name="phone" pattern="[0-9+\(\) \-]{8,20}" maxlength="20" placeholder="Mobile Number" required>
               <label for="phoneInput">Mobile Number</label>
             </div>
 
             <div class="form-floating mb-3">
-              <input type="text" class="form-control" id="subjectInput" name="subject" placeholder="Subject" required>
+              <input type="text" class="form-control" id="subjectInput" name="subject" maxlength="150" placeholder="Subject" required>
               <label for="subjectInput">Subject</label>
             </div>
 
             <div class="form-floating mb-3">
-              <textarea class="form-control" id="messageInput" name="message" rows="5" placeholder="Your Message" required></textarea>
+              <textarea class="form-control" id="messageInput" name="message" maxlength="2500" rows="5" placeholder="Your Message" required></textarea>
               <label for="messageInput">Your Message</label>
             </div>
 
@@ -2203,6 +2204,7 @@
   
   
   <!-- Main JS File -->
+  <script src="js/supabase-client.js"></script>
   <script src="main.js"></script>
 
 </body>

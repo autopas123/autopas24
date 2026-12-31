@@ -319,6 +319,17 @@ document.addEventListener("DOMContentLoaded", function () {
       "?text=" +
       encodeURIComponent(enquiry);
 
+    // Also store the message so it appears on the admin page.
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const ref = "AP-" + Array.from(crypto.getRandomValues(new Uint8Array(10)), n => chars[n % chars.length]).join("");
+    const saved = window.AP_DB ? fetch(AP_DB.url + "/rest/v1/enquiries", {
+      method: "POST",
+      keepalive: true,
+      headers: { apikey: AP_DB.key, Authorization: "Bearer " + AP_DB.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ ref, name, phone, email, location: "Not provided", project_type: "Contact message",
+        scope: "General enquiry", details: "Subject: " + subject + "\n\n" + message })
+    }).then(res => res.ok, () => false) : Promise.resolve(false);
+
     loading.classList.add("show");
     submit.disabled = true;
 
@@ -329,6 +340,12 @@ document.addEventListener("DOMContentLoaded", function () {
       // "noopener" in the features string makes window.open return null,
       // so detach the opener afterwards to keep popup detection working.
       if (whatsappWindow) whatsappWindow.opener = null;
+
+      saved.then(ok => {
+        if (!ok) return;
+        success.textContent = "Your message is saved (reference " + ref + "). " + success.textContent;
+        success.classList.add("show");
+      });
 
       if (whatsappWindow) {
         success.textContent =
