@@ -30,6 +30,12 @@
     return "https://wa.me/919344288223?text=" + encodeURIComponent(lines.join("\n"));
   }
 
+  // A signed-in customer's request is linked to their account; visitors can still send without one.
+  const client = window.supabase ? window.supabase.createClient(AP_DB.url, AP_DB.key) : null;
+  async function session() {
+    try { return (await client.auth.getSession()).data.session; } catch (_) { return null; }
+  }
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (button.disabled) return;
@@ -44,15 +50,17 @@
       weight: get("weight"), motor: get("motor"), budget: get("budget"),
       features: data.getAll("features").join(", ") || null, details: get("details")
     };
-    const ref = row.ref = refFor(JSON.stringify(row));
     button.disabled = true;
     button.textContent = "Sending...";
+    const signedIn = await session();
+    if (signedIn) row.user_id = signedIn.user.id;
+    const ref = row.ref = refFor(JSON.stringify(row));
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 20000);
     try {
       const res = await fetch(AP_DB.url + "/rest/v1/enquiries", {
         method: "POST",
-        headers: { apikey: AP_DB.key, Authorization: "Bearer " + AP_DB.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+        headers: { apikey: AP_DB.key, Authorization: "Bearer " + (signedIn ? signedIn.access_token : AP_DB.key), "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify(row),
         signal: controller.signal
       });

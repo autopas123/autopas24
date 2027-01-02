@@ -140,6 +140,23 @@
     }
   })();
 
+  const quoteList = $("quote-list");
+  if (quoteList) (async () => {
+    const user = await requireSession();
+    if (!user) return;
+    const { data, error } = await client.from("enquiries")
+      .select("ref, created_at, project_type, scope, status")
+      .eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
+    if (error) { quoteList.textContent = "Your requests could not be loaded. Refresh the page to try again."; return; }
+    quoteList.textContent = data.length ? "" : "No requests yet.";
+    data.forEach((row) => {
+      const item = document.createElement("p");
+      item.textContent = [row.ref, new Date(row.created_at).toLocaleDateString("en-IN"),
+        row.project_type, row.scope, "Status: " + row.status].join(" · ");
+      quoteList.appendChild(item);
+    });
+  })();
+
   if (profileForm) profileForm.addEventListener("submit", async (event) => {
     event.preventDefault(); message("");
     const user = await requireSession();
