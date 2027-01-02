@@ -141,9 +141,11 @@
       filters.addEventListener('click', function() {
         isotopeItem.querySelector('.isotope-filters .filter-active').classList.remove('filter-active');
         this.classList.add('filter-active');
-        initIsotope.arrange({
-          filter: this.getAttribute('data-filter')
-        });
+        if (initIsotope) {
+          initIsotope.arrange({
+            filter: this.getAttribute('data-filter')
+          });
+        }
         if (typeof aosInit === 'function') {
           aosInit();
         }
@@ -273,9 +275,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const whatsappNumber = "919344288223";
 
-  form.addEventListener("submit", function (event) {
+  function newRef() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    return "AP-" + Array.from(crypto.getRandomValues(new Uint8Array(10)), n => chars[n % chars.length]).join("");
+  }
+
+  async function getAccessToken() {
+    if (!window.supabase || !window.AP_DB) return null;
+    try {
+      const client = window.supabase.createClient(AP_DB.url, AP_DB.key);
+      const { data } = await client.auth.getSession();
+      return data?.session || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  form.addEventListener("submit", async function (event) {
 
     event.preventDefault();
+    if (submit.disabled) return;
 
     loading.classList.remove("show");
     error.classList.remove("show");
@@ -288,6 +307,9 @@ document.addEventListener("DOMContentLoaded", function () {
       form.reportValidity();
       return;
     }
+
+    const website = form.elements.website ? form.elements.website.value.trim() : "";
+    if (website) return; // honeypot
 
     const name = form.elements.name.value.trim();
     const email = form.elements.email.value.trim();
@@ -319,55 +341,80 @@ document.addEventListener("DOMContentLoaded", function () {
       "?text=" +
       encodeURIComponent(enquiry);
 
-    // Also store the message so it appears on the admin page.
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const ref = "AP-" + Array.from(crypto.getRandomValues(new Uint8Array(10)), n => chars[n % chars.length]).join("");
-    const saved = window.AP_DB ? fetch(AP_DB.url + "/rest/v1/enquiries", {
-      method: "POST",
-      keepalive: true,
-      headers: { apikey: AP_DB.key, Authorization: "Bearer " + AP_DB.key, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ ref, name, phone, email, location: "Not provided", project_type: "Contact message",
-        scope: "General enquiry", details: "Subject: " + subject + "\n\n" + message })
-    }).then(res => res.ok, () => false) : Promise.resolve(false);
+    const ref = newRef();
+    const payload = {
+      ref,
+      name,
+      phone,
+      email,
+      location: "Not provided",
+      project_type: "Contact message",
+      scope: "General enquiry",
+      details: "Subject: " + subject + "\n\n" + message
+    };
 
     loading.classList.add("show");
     submit.disabled = true;
 
+    let savedRef = ref;
+    let savedOk = false;
+
+    const session = await getAccessToken();
+    const headers = { "Content-Type": "application/json" };
+    if (session?.access_token) headers.Authorization = "Bearer " + session.access_token;
+
     try {
-
-      const whatsappWindow = window.open(whatsappURL, "_blank");
-
-      // "noopener" in the features string makes window.open return null,
-      // so detach the opener afterwards to keep popup detection working.
-      if (whatsappWindow) whatsappWindow.opener = null;
-
-      saved.then(ok => {
-        if (!ok) return;
-        success.textContent = "Your message is saved (reference " + ref + "). " + success.textContent;
-        success.classList.add("show");
+      const apiRes = await fetch("/api/enquiries", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload)
       });
-
-      if (whatsappWindow) {
-        success.textContent =
-          "WhatsApp opened. Please review and send your enquiry.";
-        success.classList.add("show");
-      } else {
-        error.textContent =
-          "WhatsApp popup blocked. Please allow popups or contact us directly.";
-        error.classList.add("show");
+      if (apiRes.ok) {
+        const data = await apiRes.json().catch(() => ({}));
+        if (data.ref) savedRef = data.ref;
+        savedOk = true;
+      } else if ((apiRes.status === 404 || apiRes.status === 405) && window.AP_DB) {
+        // Fallback for static previews where Vercel Functions are not mounted.
+        const directRow = { ...payload };
+        if (session?.user?.id) directRow.user_id = session.user.id;
+        const dbRes = await fetch(AP_DB.url + "/rest/v1/enquiries", {
+          method: "POST",
+          headers: {
+            apikey: AP_DB.key,
+            Authorization: "Bearer " + (session?.access_token || AP_DB.key),
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify(directRow)
+        });
+        savedOk = dbRes.ok;
       }
+    } catch (_) {
+      savedOk = false;
+    }
 
-    } catch (err) {
+    loading.classList.remove("show");
+    submit.disabled = false;
 
-      error.textContent =
-        "Unable to open WhatsApp. Please try again.";
+    if (savedOk) {
+      success.textContent = "Your message has been saved (reference " + savedRef + "). ";
+      const waLink = document.createElement("a");
+      waLink.href = whatsappURL;
+      waLink.target = "_blank";
+      waLink.rel = "noopener noreferrer";
+      waLink.textContent = "Continue on WhatsApp";
+      success.appendChild(waLink);
+      success.classList.add("show");
+      form.reset();
+    } else {
+      error.textContent = "We could not save your message to the server. Please try again or ";
+      const waLink = document.createElement("a");
+      waLink.href = whatsappURL;
+      waLink.target = "_blank";
+      waLink.rel = "noopener noreferrer";
+      waLink.textContent = "send it directly on WhatsApp.";
+      error.appendChild(waLink);
       error.classList.add("show");
-
-    } finally {
-
-      loading.classList.remove("show");
-      submit.disabled = false;
-
     }
 
   });

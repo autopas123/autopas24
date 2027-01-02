@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security &amp; Safety Architecture | AUTOPAS24</title>
+  <meta name="description" content="How AUTOPAS24 approaches cloud authentication, data isolation, web security headers, and physical gate safety interlocks.">
+  <link rel="canonical" href="https://autopas24.vercel.app/security">
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="main.css" rel="stylesheet">
+</head>
+<body>
+  <header id="header" class="header d-flex align-items-center position-relative">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+      <a href="index.html" class="logo d-flex align-items-center">
+        <img src="assets/img/logo.webp" alt="AUTOPAS24 logo">
+        <h1 class="sitename">AUTOPAS24</h1>
+      </a>
+      <nav id="navmenu" class="navmenu" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Controller V1</a></li>
+          <li><a href="get-a-quote.html">Get a Quote</a></li>
+          <li><a href="security.html" class="active">Security</a></li>
+          <li><a href="customer-login.html">Customer Portal</a></li>
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="section">
+      <div class="container" style="max-width:900px">
+        <span class="description-title">SECURITY &amp; SAFETY</span>
+        <h1>Security &amp; Gate Safety Practices</h1>
+        <p class="lead">AUTOPAS24 is built around defense-in-depth for cloud software and fail-safe interlocks for motorized gates. We do not claim third-party security certifications unless independently audited and published here.</p>
+
+        <h2 class="h4 mt-5">1. Customer Authentication &amp; Data Isolation</h2>
+        <ul>
+          <li>Authentication is managed by Supabase Auth with email confirmation and token-based password recovery.</li>
+          <li>PostgreSQL Row Level Security (RLS) restricts customer profiles, enquiries, registered devices, and support tickets so each signed-in customer can only access their own records.</li>
+          <li>Browser code only holds the public Supabase publishable key—private service-role keys and SinricPro credentials are never placed in frontend source files.</li>
+        </ul>
+
+        <h2 class="h4 mt-4">2. Web &amp; API Hardening</h2>
+        <ul>
+          <li>Strict HTTP security headers deployed via Vercel: <code>Content-Security-Policy</code> (<code>script-src 'self'</code>), <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: SAMEORIGIN</code>, <code>Referrer-Policy</code>, <code>Cross-Origin-Opener-Policy</code>, and <code>Permissions-Policy</code>.</li>
+          <li>Server-side Vercel Functions validate request payloads, enforce CORS origin allowlists, apply per-IP rate limiting, reject spoofed user IDs, and verify JWTs against Supabase Auth before any protected operation.</li>
+          <li>DOM rendering uses safe text insertion (<code>textContent</code>) rather than unescaped HTML strings to prevent Cross-Site Scripting (XSS).</li>
+          <li>Database access uses parameterized REST/SQL filters—no string-concatenated SQL queries.</li>
+        </ul>
+
+        <h2 class="h4 mt-4">3. Hardware &amp; Physical Gate Safety</h2>
+        <ul>
+          <li>Physical <strong>Emergency Stop (NC)</strong> and <strong>Photocell / Obstruction Sensors (NC)</strong> always override remote or cloud commands.</li>
+          <li>A hardwired <strong>manual override push button</strong> remains functional even during Wi-Fi or cloud outages.</li>
+          <li>Mutually exclusive dry-contact relay pulses prevent simultaneous open/close actuation, with maximum travel timeout protection.</li>
+          <li>Remote gate status relies on physical limit switches—our backend never reports a gate movement as completed without hardware confirmation.</li>
+        </ul>
+
+        <h2 class="h4 mt-4">4. Current Limitations (Transparency)</h2>
+        <ul>
+          <li>Distributed rate limiting across multiple serverless instances requires an external store (e.g., Redis/Upstash) or edge WAF rules in addition to our per-instance limiter.</li>
+          <li>Remote command dispatch from the web portal remains intentionally disabled until SinricPro credentials and physical ESP32 hardware commissioning are completed.</li>
+          <li>AUTOPAS24 does not claim ISO 27001, SOC 2, UL, or CE certification at this time.</li>
+        </ul>
+
+        <h2 class="h4 mt-4">5. Responsible Disclosure</h2>
+        <p>If you discover a security vulnerability in AUTOPAS24, please email <a href="mailto:autopas24@gmail.com">autopas24@gmail.com</a> with a clear reproduction report so Owner Karthik P. and our team can investigate promptly.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer" class="footer">
+    <div class="container copyright text-center py-4">
+      <p>&copy; 2027 <strong>AUTOPAS24</strong> · Owned by Karthik P. · All Rights Reserved</p>
+      <div class="credits">
+        <a href="index.html">Home</a> ·
+        <a href="product.html">Controller V1</a> ·
+        <a href="privacy.html">Privacy Policy</a> ·
+        <a href="terms.html">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

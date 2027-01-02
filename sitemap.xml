@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://autopas24.vercel.app/</loc></url>
+  <url><loc>https://autopas24.vercel.app/product</loc></url>
   <url><loc>https://autopas24.vercel.app/portfolio-details</loc></url>
   <url><loc>https://autopas24.vercel.app/service-details</loc></url>
-  <url><loc>https://autopas24.vercel.app/privacy</loc></url>
   <url><loc>https://autopas24.vercel.app/get-a-quote</loc></url>
+  <url><loc>https://autopas24.vercel.app/security</loc></url>
+  <url><loc>https://autopas24.vercel.app/privacy</loc></url>
+  <url><loc>https://autopas24.vercel.app/terms</loc></url>
 </urlset>

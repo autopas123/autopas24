@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy | AUTOPAS24</title>
-  <meta name="description" content="AUTOPAS24 privacy policy for website enquiries and customer information.">
+  <meta name="description" content="AUTOPAS24 privacy policy for website enquiries, quote requests, and customer portal accounts.">
   <link rel="canonical" href="https://autopas24.vercel.app/privacy">
   <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="main.css" rel="stylesheet">
@@ -14,26 +15,60 @@
 <body>
   <header id="header" class="header d-flex align-items-center position-relative">
     <div class="container-fluid d-flex align-items-center justify-content-between">
-      <a href="index.html" class="logo d-flex align-items-center"><img src="assets/img/logo.webp" alt="AUTOPAS24 logo"><h1 class="sitename">AUTOPAS24</h1></a>
+      <a href="index.html" class="logo d-flex align-items-center">
+        <img src="assets/img/logo.webp" alt="AUTOPAS24 logo">
+        <h1 class="sitename">AUTOPAS24</h1>
+      </a>
+      <nav id="navmenu" class="navmenu" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="product.html">Controller V1</a></li>
+          <li><a href="get-a-quote.html">Get a Quote</a></li>
+          <li><a href="security.html">Security</a></li>
+          <li><a href="customer-login.html">Customer Portal</a></li>
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
     </div>
   </header>
+
   <main class="main">
     <section class="section">
-      <div class="container">
+      <div class="container" style="max-width:900px">
+        <span class="description-title">PRIVACY</span>
         <h1>Privacy Policy</h1>
-        <p>Effective December 2026</p>
-        <h2>Information collected</h2>
-        <p>AUTOPAS24 may receive your name, contact details, installation location and project information when you contact us or submit an enquiry.</p>
-        <p>If you create a customer account, we store your name, mobile number and email address. Sign-in is handled by Supabase, and your sign-in session is kept in your browser.</p>
-        <h2>How information is used</h2>
-        <p>Information is used to respond to enquiries, assess projects, provide quotations and deliver installation or support services.</p>
-        <p>Quote requests and contact form messages sent through this website are stored in our database, hosted by Supabase in India (Mumbai).</p>
-<h2>Sharing</h2>
-        <p>We do not sell personal information. Information may be shared only with service providers or team members required to fulfil a request.</p>
-        <h2>Contact</h2>
-        <p>For privacy requests, email <a href="mailto:autopas24@gmail.com">autopas24@gmail.com</a>.</p>
+        <p>Effective January 2027 · Operated by <strong>AUTOPAS24</strong> (Owner: Karthik P., Bengaluru, Karnataka, India).</p>
+
+        <h2 class="h4 mt-4">Information collected</h2>
+        <p>AUTOPAS24 may receive your name, contact details, installation location, and project information when you contact us or submit a quotation request.</p>
+        <p>If you create a customer account, we store your name, mobile number, email address, registered controller metadata, and support tickets. Sign-in is handled by Supabase Auth, and your session is kept securely in your browser.</p>
+
+        <h2 class="h4 mt-4">How information is used</h2>
+        <p>Information is used to respond to enquiries, assess projects, provide quotations, manage registered controllers, and deliver installation or support services. Basic security audit records store hashed IP identifiers for abuse prevention.</p>
+        <p>Website data is stored in our database hosted by Supabase in India (Mumbai).</p>
+
+        <h2 class="h4 mt-4">Sharing</h2>
+        <p>We do not sell personal information. Information may be shared only with infrastructure providers (such as Supabase, Vercel, or SinricPro where enabled) or team members required to fulfil a request or legal obligation.</p>
+
+        <h2 class="h4 mt-4">Your rights (export &amp; deletion)</h2>
+        <p>Signed-in customers can export their account data in JSON format from the <a href="customer-dashboard.html">Customer Dashboard</a>. To request correction or deletion of your account and personal records, email <a href="mailto:autopas24@gmail.com">autopas24@gmail.com</a> from your registered email address.</p>
       </div>
     </section>
   </main>
+
+  <footer id="footer" class="footer">
+    <div class="container copyright text-center py-4">
+      <p>&copy; 2027 <strong>AUTOPAS24</strong> · Owned by Karthik P. · All Rights Reserved</p>
+      <div class="credits">
+        <a href="index.html">Home</a> ·
+        <a href="product.html">Controller V1</a> ·
+        <a href="terms.html">Terms &amp; Conditions</a> ·
+        <a href="security.html">Security</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="main.js"></script>
 </body>
 </html>

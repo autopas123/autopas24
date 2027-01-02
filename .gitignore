@@ -1,0 +1,9 @@
+node_modules/
+.vercel/
+.env
+.env.*
+!.env.example
+firmware/autopas24_controller_v1/config.h
+*.log
+__pycache__/
+.DS_Store

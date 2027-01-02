@@ -1,0 +1,13 @@
+{
+  "name": "autopas24",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AUTOPAS24 Smart Gate Automation Controller V1 - commercial IoT web platform and Vercel Functions API.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "check": "node tests/check_syntax.mjs",
+    "test": "node --test tests/api.test.mjs && python3 tests/verify_site.py"
+  }
+}

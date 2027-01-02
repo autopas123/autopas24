@@ -37,9 +37,22 @@
   <!-- =======================================================
   * Template Name: autopas24
   * Template URL: https://autopas24.vercel.app/
-  * Updated: aug 15 2025 with git
-  * Author: karthik P
+  * Updated: Jan 2027
+  * Author: Karthik P.
   ======================================================== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "AUTOPAS24",
+    "url": "https://autopas24.vercel.app",
+    "email": "autopas24@gmail.com",
+    "telephone": "+919344288223",
+    "founder": { "@type": "Person", "name": "Karthik P." },
+    "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressRegion": "Karnataka", "addressCountry": "IN" },
+    "description": "AUTOPAS24 Smart Gate Automation Controller V1 - Secure Cloud Gate Automation."
+  }
+  </script>
 </head>
 
 <body class="index-page">
@@ -52,13 +65,13 @@
          <img src="assets/img/logo.webp" alt="AUTOPAS24 logo">
         <h1 class="sitename">AUTOPAS24</h1>
       </a>
-      <nav id="navmenu" class="navmenu">
+      <nav id="navmenu" class="navmenu" aria-label="Main navigation">
         <ul>
           <li><a href="#hero" class="active">Home</a></li>
-          <li><a href="#about">About</a></li>
+          <li><a href="product.html">Controller V1</a></li>
           <li><a href="#services">Services</a></li>
           <li><a href="#portfolio">Portfolio</a></li>
-          <li><a href="#team">Team</a></li>
+          <li><a href="security.html">Security</a></li>
           <li><a href="#contact">Contact</a></li>
           <li><a href="get-a-quote.html">Get a Quote</a></li>
           <li><a href="customer-login.html">Customer Login</a></li>
@@ -2075,6 +2088,8 @@
               <div class="sent-message" id="contactSuccess" role="status"></div>
             </div>
 
+            <input type="text" name="website" class="d-none" tabindex="-1" autocomplete="off" aria-hidden="true">
+
             <div class="d-grid">
               <button type="submit" class="btn-submit" id="contactSubmit">
                 Send Message <i class="bi bi-send-fill ms-2"></i>
@@ -2155,9 +2170,14 @@
 
   <!-- Copyright -->
   <div class="container copyright text-center mt-4">
-    <p>© <span>Copyright</span> <strong class="px-1 sitename">AutoPas24</strong> <span>All Rights Reserved</span></p>
+    <p>&copy; 2027 <span>Copyright</span> <strong class="px-1 sitename">AUTOPAS24</strong> <span>· Owned by Karthik P. · All Rights Reserved</span></p>
     <div class="credits">
-      <a href="privacy.html">Privacy Policy</a>
+      <a href="product.html">Controller V1</a> ·
+      <a href="get-a-quote.html">Get a Quote</a> ·
+      <a href="customer-login.html">Customer Portal</a> ·
+      <a href="security.html">Security</a> ·
+      <a href="privacy.html">Privacy Policy</a> ·
+      <a href="terms.html">Terms &amp; Conditions</a>
     </div>
   </div>
 
@@ -2205,6 +2225,7 @@
   
   <!-- Main JS File -->
   <script src="js/supabase-client.js"></script>
+  <script src="assets/vendor/supabase/supabase.min.js"></script>
   <script src="main.js"></script>
 
 </body>
